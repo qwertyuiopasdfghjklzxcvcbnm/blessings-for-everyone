@@ -42,3 +42,7 @@
 - 未进行 Android / iPhone 真机、Safari 或真实手部拍摄验收。
 - 未部署国内公网服务器，未验证正式 HTTPS、域名 / IP 接入和云平台要求。
 - 以上本机结果不替代 GitHub Actions 的运行结果，后者以仓库 Actions 页面为准。
+
+## CI 环境兼容性
+
+首次远端运行在安装浏览器之前失败：`ubuntu-latest` 已指向 Ubuntu 26.04，而固定的 Playwright 1.57.0 不支持该系统。工作流已改用明确的 `ubuntu-24.04`，避免默认镜像漂移导致构建失效；后续结果以对应提交的 Actions 运行记录为准。
