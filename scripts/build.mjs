@@ -1,0 +1,83 @@
+import { readFile, writeFile, mkdir, cp, copyFile, readdir } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
+import { build } from 'esbuild';
+import { greetings } from '../src/catalog.js';
+import { safeJSON } from '../src/shared/download.js';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const at = path => resolve(root, path);
+const output = at('dist');
+await mkdir(output, { recursive: true });
+await mkdir(at('dist/christmas/assets'), { recursive: true });
+await mkdir(at('dist/popup'), { recursive: true });
+await mkdir(at('dist/assets/previews'), { recursive: true });
+await mkdir(at('verification'), { recursive: true });
+let notices = await readFile(at('LICENSE'), 'utf8') + '\n\n' + await readFile(at('THIRD_PARTY_NOTICES.md'), 'utf8') + '\n\n' + await readFile(at('assets/LICENSE-mediapipe.txt'), 'utf8');
+for (const name of ['react', 'react-dom', 'three', '@react-three/fiber', '@react-three/drei', '@react-three/postprocessing', 'postprocessing', 'fflate']) {
+    const folder = at('node_modules/' + name);
+    for (const filename of (await readdir(folder)).filter(name => /^licen[cs]e(?:\.|$)/i.test(name))) notices += `\n\n${name}\n` + await readFile(resolve(folder, filename), 'utf8');
+}
+await writeFile(at('dist/THIRD_PARTY_LICENSES.txt'), notices);
+const generated = {};
+const files = {
+    model: 'assets/hand_landmarker.task',
+    simdLoader: 'node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.js',
+    simdWasm: 'node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.wasm',
+    nosimdLoader: 'node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_nosimd_internal.js',
+    nosimdWasm: 'node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_nosimd_internal.wasm',
+    environment: 'assets/potsdamer_platz_1k.hdr'
+};
+const manifest = { version: 1, assets: {} };
+for (const [key, path] of Object.entries(files)) {
+    const data = await readFile(at(path));
+    generated[key] = (key === 'environment' ? data : gzipSync(data, { level: 9 })).toString('base64');
+    manifest.assets[key] = { path, bytes: data.length, sha256: createHash('sha256').update(data).digest('hex') };
+    const name = key === 'environment' ? 'environment.hdr' : key === 'model' ? 'hand_landmarker.task' : path.split('/').pop();
+    await copyFile(at(path), at('dist/christmas/assets/' + name));
+}
+await writeFile(at('src/christmas/embedded-assets.js'), `// Generated; not part of the public source tree.\nexport default ${JSON.stringify(generated)};`);
+const baseBuild = { bundle: true, write: false, minify: true, charset: 'utf8', format: 'iife', target: ['es2020'], legalComments: 'eof', define: { 'process.env.NODE_ENV': '"production"' } };
+const webRuntime = { name: 'site-local-models', setup(build) {
+    build.onResolve({ filter: /offline-runtime\.js$/ }, () => ({ path: at('src/christmas/web-runtime.js') }));
+} };
+const entryPoints = [at('src/christmas/app.jsx')];
+const offline = await build({ ...baseBuild, entryPoints });
+const online = await build({ ...baseBuild, entryPoints, plugins: [webRuntime] });
+let template = await readFile(at('src/christmas/template.html'), 'utf8');
+const readStyles = await readFile(at('src/christmas/mobile.css'), 'utf8') + '\n' + await readFile(at('src/christmas/additions.css'), 'utf8');
+template = template.replace('/*MOBILE_STYLES*/', () => (''));
+// Reinsert in the style block, without interpreting JS/CSS replacement tokens.
+template = template.replace('</style>', () => `${readStyles}\n</style>`);
+
+function htmlWith(bundle) {
+    const config = '<script id="blessing-data" type="application/json">{"version":1,"photos":[]}</script>';
+    const bootstrap = `<script>window.addEventListener('error',function(e){var x=document.getElementById('loading-message');if(x)x.textContent='启动失败：'+(e.message||'请使用更新的系统浏览器');});setTimeout(function(){var x=document.getElementById('loader');if(x&&getComputedStyle(x).opacity!=='0'&&getComputedStyle(x).display!=='none'){document.getElementById('loading-message').textContent='启动超时，请检查浏览器版本与 3D 硬件加速。';x.querySelector('.spinner').style.display='none';}},20000);</script>`;
+    const markup = bundle.includes('data-offline-app') ? template.replace(/<a class="back-link"[^>]*>.*?<\/a>/, '') : template;
+    return markup.replace('<!--BLESSING_CONFIG-->', () => config).replace('<!--APP_BUNDLE-->', () => bootstrap + bundle + `<script id="third-party-notices" type="application/json">${safeJSON(notices)}</script>`);
+}
+const offlineCode = offline.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
+await writeFile(at('dist/christmas/standalone.html'), htmlWith(`<script data-offline-app>${offlineCode}</script>`));
+await writeFile(at('dist/christmas/app.js'), online.outputFiles[0].text);
+await writeFile(at('dist/christmas/index.html'), htmlWith('<script src="./app.js" defer></script>'));
+
+const textImports = { name: 'standalone-runtime-text', setup(build) {
+    build.onResolve({ filter: /\?text$/ }, args => ({ path: resolve(dirname(args.importer), args.path.slice(0, -5)), namespace: 'text-source' }));
+    build.onLoad({ filter: /.*/, namespace: 'text-source' }, async args => ({ contents: await readFile(args.path, 'utf8'), loader: 'text' }));
+} };
+const popup = await build({ ...baseBuild, entryPoints: [at('src/popup/editor.js')], loader: { '.css': 'text' }, plugins: [textImports] });
+await writeFile(at('dist/popup/editor.js'), popup.outputFiles[0].text);
+await copyFile(at('src/popup/editor.html'), at('dist/popup/index.html'));
+await copyFile(at('src/popup/editor.css'), at('dist/popup/editor.css'));
+await copyFile(at('src/shared/site.css'), at('dist/assets/site.css'));
+await copyFile(at('src/home/home.js'), at('dist/assets/home.js'));
+await copyFile(at('assets/favicon.svg'), at('dist/assets/favicon.svg'));
+await cp(at('assets/previews'), at('dist/assets/previews'), { recursive: true });
+const escape = text => String(text).replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char]));
+const cards = greetings.map(item => `<a class="greeting-card card" href="${escape(item.path)}"><span class="greeting-number">${escape(item.number)}</span><div><span class="greeting-title">${escape(item.name)}</span><p>${escape(item.description)}</p></div><span class="greeting-arrow" aria-hidden="true">↗</span></a>`).join('\n');
+const home = (await readFile(at('src/home/index.html'), 'utf8')).replace('<!--GREETING_LINKS-->', () => cards).replace('<!--GREETING_COUNT-->', () => String(greetings.length));
+await writeFile(at('dist/index.html'), home);
+await writeFile(at('verification/asset-manifest.json'), JSON.stringify(manifest, null, 2));
+console.log(`Built ${greetings.length} greeting pages. Website JS ${(online.outputFiles[0].text.length / 1024 / 1024).toFixed(2)} MiB; standalone ${(offlineCode.length / 1024 / 1024).toFixed(2)} MiB.`);

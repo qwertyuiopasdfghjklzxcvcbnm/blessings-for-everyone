@@ -1,0 +1,31 @@
+.back-link { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 5px; font-size: 13px; color: #e4d7b8; text-decoration: none; }
+.back-link:hover { color: #fff; text-decoration: underline; }
+.tree-actions { display: flex; flex-wrap: wrap; gap: 8px; max-width: 390px; align-items: center; }
+.tree-actions button { min-height: 44px; letter-spacing: 0; padding: 10px 15px; font-size: 12px; }
+.secondary-btn { background: #28271d; color: #edda9c; border: 1px solid #827140; box-shadow: none; }
+.text-btn { border: 0; background: transparent; color: #d6cbb7; cursor: pointer; }
+.text-btn:disabled { opacity: .4; cursor: default; }
+#photo-count { font-size: 12px; color: #ead9b5; margin: 12px 0 4px; }
+.local-note { max-width: 240px; font-size: 11px; line-height: 1.6; color: #bfb6a3; }
+details.instructions { pointer-events: auto; margin-bottom: 12px; }
+details.instructions summary { cursor: pointer; min-height: 32px; }
+button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid #f3d37e; outline-offset: 3px; }
+@media (max-width: 600px) {
+    #ui-panel { max-width: 61vw; }
+    .back-link { font-size: 11px; margin: 0; }
+    h1 { font-size: clamp(14px, 3.8vw, 22px); }
+    .tree-actions { gap: 5px; max-width: 200px; }
+    .tree-actions button { font-size: 10px; padding: 8px 10px; }
+    #photo-count { font-size: 11px; margin-top: 8px; }
+    .local-note { font-size: 9px; max-width: 175px; }
+    #camera-container { height: 170px; }
+    .camera-footer { height: 80px; gap: 4px; }
+    .input_video, .output_canvas { height: calc(100% - 80px); }
+    .camera-placeholder { bottom: 80px; }
+    #btn-camera { min-height: 44px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+    .back-link { min-height: 30px; }
+    #photo-count, .local-note { display: none; }
+    .tree-actions { max-width: 360px; }
+}

@@ -1,0 +1,396 @@
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            overflow: hidden;
+            height: 100vh;
+            position: relative;
+            line-height: 1.5;
+        }
+
+        .code-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            padding: 20px;
+            font-size: 14px;
+            opacity: 0.3;
+            pointer-events: none;
+            white-space: pre;
+        }
+
+        .line-number {
+            color: #6e7681;
+            display: inline-block;
+            width: 40px;
+            text-align: right;
+            margin-right: 10px;
+            user-select: none;
+        }
+
+        .code-keyword {
+            color: #569cd6;
+        }
+
+        .code-string {
+            color: #ce9178;
+        }
+
+        .code-comment {
+            color: #6a9955;
+        }
+
+        .code-function {
+            color: #dcdcaa;
+        }
+
+        .code-variable {
+            color: #9cdcfe;
+        }
+
+        .system-popup {
+            position: absolute;
+            background: #252526;
+            color: #d4d4d4;
+            border: 1px solid #3c3c3c;
+            border-radius: 6px;
+            padding: 16px 22px 16px 18px;
+            font-size: 16px;
+            font-weight: normal;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+            user-select: none;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            min-width: 180px;
+            max-width: 300px;
+            animation: popupAppear 0.4s ease-out;
+            cursor: move;
+            transition: all 0.3s ease;
+            line-height: 1.5;
+        }
+
+        .system-popup.fade-out {
+            opacity: 0;
+            transform: scale(0.9) translateY(10px);
+        }
+
+        @keyframes popupAppear {
+            0% {
+                opacity: 0;
+                transform: scale(0.8) translateY(-20px);
+            }
+            70% {
+                opacity: 0.8;
+                transform: scale(1.05) translateY(5px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            width: 22px;
+            height: 22px;
+            border: none;
+            background: #3c3c3c;
+            border-radius: 3px;
+            font-size: 16px;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #969696;
+            transition: all 0.2s ease;
+            font-family: Arial, sans-serif;
+        }
+
+        .close-btn:hover {
+            background: #4a4a4a;
+            color: #ffffff;
+            transform: scale(1.1);
+        }
+
+        .popup-content {
+            padding-right: 12px;
+            line-height: 1.5;
+        }
+
+        .message-text {
+            font-size: 17px;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .message-author {
+            font-size: 13px;
+            color: #969696;
+            text-align: right;
+            margin-top: 6px;
+            font-style: italic;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #6e7681;
+            text-align: right;
+            margin-top: 3px;
+            letter-spacing: 0.5px;
+        }
+
+        /* 多彩文本框样式 */
+        .popup-type-encourage {
+            border-left: 5px solid #569cd6;
+            background: linear-gradient(135deg, #252526 0%, #2a2a2c 100%);
+        }
+
+        .popup-type-sleep {
+            border-left: 5px solid #ce9178;
+            background: linear-gradient(135deg, #252526 0%, #2d2628 100%);
+        }
+
+        .popup-type-sad {
+            border-left: 5px solid #d16969;
+            background: linear-gradient(135deg, #252526 0%, #2d2626 100%);
+        }
+
+        .popup-type-music {
+            border-left: 5px solid #b5cea8;
+            background: linear-gradient(135deg, #252526 0%, #262d28 100%);
+        }
+
+        .popup-type-inspire {
+            border-left: 5px solid #dcdcaa;
+            background: linear-gradient(135deg, #252526 0%, #2d2d26 100%);
+        }
+
+        .popup-type-success {
+            border-left: 5px solid #4ec9b0;
+            background: linear-gradient(135deg, #252526 0%, #262d2b 100%);
+        }
+
+        .popup-type-warning {
+            border-left: 5px solid #d7ba7d;
+            background: linear-gradient(135deg, #252526 0%, #2d2b26 100%);
+        }
+
+        .popup-type-info {
+            border-left: 5px solid #9cdcfe;
+            background: linear-gradient(135deg, #252526 0%, #262a2d 100%);
+        }
+
+        .popup-type-life {
+            border-left: 5px solid #c586c0;
+            background: linear-gradient(135deg, #252526 0%, #2d262d 100%);
+        }
+
+        .popup-type-health {
+            border-left: 5px solid #4ec9b0;
+            background: linear-gradient(135deg, #252526 0%, #262d2a 100%);
+        }
+
+        .popup-type-work {
+            border-left: 5px solid #d7ba7d;
+            background: linear-gradient(135deg, #252526 0%, #2d2b26 100%);
+        }
+
+        .popup-type-love {
+            border-left: 5px solid #d16969;
+            background: linear-gradient(135deg, #252526 0%, #2d2626 100%);
+        }
+
+        .popup-type-study {
+            border-left: 5px solid #569cd6;
+            background: linear-gradient(135deg, #252526 0%, #262a2d 100%);
+        }
+
+        .popup-type-sport {
+            border-left: 5px solid #4ec9b0;
+            background: linear-gradient(135deg, #252526 0%, #262d2a 100%);
+        }
+
+        .popup-type-food {
+            border-left: 5px solid #ce9178;
+            background: linear-gradient(135deg, #252526 0%, #2d2628 100%);
+        }
+
+        .popup-type-travel {
+            border-left: 5px solid #9cdcfe;
+            background: linear-gradient(135deg, #252526 0%, #262a2d 100%);
+        }
+
+        .popup-type-family {
+            border-left: 5px solid #dcdcaa;
+            background: linear-gradient(135deg, #252526 0%, #2d2d26 100%);
+        }
+
+        .popup-type-friend {
+            border-left: 5px solid #b5cea8;
+            background: linear-gradient(135deg, #252526 0%, #262d28 100%);
+        }
+
+        .popup-type-money {
+            border-left: 5px solid #d7ba7d;
+            background: linear-gradient(135deg, #252526 0%, #2d2b26 100%);
+        }
+
+        .popup-type-hobby {
+            border-left: 5px solid #c586c0;
+            background: linear-gradient(135deg, #252526 0%, #2d262d 100%);
+        }
+
+        /* 响应式设计 */
+        @media (min-width: 1921px) {
+            .system-popup {
+                min-width: 220px;
+                max-width: 350px;
+                font-size: 18px;
+                padding: 20px 28px 20px 24px;
+                border-radius: 8px;
+            }
+
+            .message-text {
+                font-size: 19px;
+            }
+
+            .message-author {
+                font-size: 15px;
+            }
+
+            .message-time {
+                font-size: 12px;
+            }
+
+            .close-btn {
+                width: 26px;
+                height: 26px;
+                font-size: 18px;
+            }
+        }
+
+        @media (min-width: 1440px) and (max-width: 1920px) {
+            .system-popup {
+                min-width: 200px;
+                max-width: 320px;
+                font-size: 17px;
+                padding: 18px 24px 18px 20px;
+            }
+
+            .message-text {
+                font-size: 18px;
+            }
+
+            .message-author {
+                font-size: 14px;
+            }
+
+            .message-time {
+                font-size: 11px;
+            }
+        }
+
+        @media (min-width: 1024px) and (max-width: 1439px) and (orientation: landscape) {
+            .system-popup {
+                min-width: 190px;
+                max-width: 280px;
+                font-size: 16px;
+                padding: 16px 22px 16px 18px;
+                z-index: 2000;
+            }
+
+            .message-text {
+                font-size: 17px;
+            }
+
+            .message-author {
+                font-size: 13px;
+            }
+
+            .message-time {
+                font-size: 11px;
+            }
+        }
+
+        @media (min-width: 768px) and (max-width: 1023px) {
+            .system-popup {
+                min-width: 170px;
+                max-width: 260px;
+                font-size: 16px;
+                padding: 14px 20px 14px 16px;
+            }
+
+            .message-text {
+                font-size: 16px;
+            }
+
+            .message-author {
+                font-size: 13px;
+            }
+
+            .message-time {
+                font-size: 11px;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .system-popup {
+                min-width: 150px;
+                max-width: 240px;
+                font-size: 15px;
+                padding: 12px 18px 12px 14px;
+                border-radius: 5px;
+            }
+
+            .message-text {
+                font-size: 15px;
+            }
+
+            .message-author {
+                font-size: 12px;
+            }
+
+            .message-time {
+                font-size: 10px;
+            }
+
+            .close-btn {
+                width: 20px;
+                height: 20px;
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 479px) {
+            .system-popup {
+                min-width: 140px;
+                max-width: 220px;
+                font-size: 14px;
+                padding: 10px 16px 10px 12px;
+            }
+
+            .message-text {
+                font-size: 14px;
+            }
+
+            .message-author {
+                font-size: 11px;
+            }
+
+            .message-time {
+                font-size: 9px;
+            }
+        }

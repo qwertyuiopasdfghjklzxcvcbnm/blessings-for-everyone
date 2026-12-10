@@ -1,0 +1,93 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { createRoot } from 'react-dom/client';
+import * as THREE from 'three';
+import { Canvas } from '@react-three/fiber';
+import { Environment } from '@react-three/drei';
+import { EffectComposer, Bloom } from '@react-three/postprocessing';
+import { getEnvironmentURL } from './offline-runtime.js';
+import { GestureController, ManualControls, ResponsiveCamera, SceneReady, ErrorBoundary } from './controls.jsx';
+import { globalState } from './state.js';
+import { readConfig, downloadTree } from './personalize.js';
+import { compressImage, createTextureFromBase64, CameraSync, SceneContent } from './scene.jsx';
+const App = () => {
+    const [photos, setPhotos] = useState([]);
+    const latestPhotos = useRef([]);
+    const busy = useRef(false);
+    useEffect(() => {
+        let disposed = false;
+        const config = readConfig();
+        Promise.all(config.photos.map(createTextureFromBase64)).then(textures => {
+            if (disposed) textures.forEach(texture => texture.dispose());
+            else setPhotos(textures);
+        }).catch(error => { document.getElementById('upload-status').textContent = error.message; });
+        return () => { disposed = true; };
+    }, []);
+    useEffect(() => {
+        latestPhotos.current = photos;
+        document.getElementById('photo-count').textContent = `已添加 ${photos.length} 张照片`;
+        document.getElementById('btn-clear').disabled = photos.length === 0;
+    }, [photos]);
+    useEffect(() => {
+        const input = document.getElementById('file-input');
+        const upload = document.getElementById('btn-upload');
+        const download = document.getElementById('btn-download');
+        const clear = document.getElementById('btn-clear');
+        const status = document.getElementById('upload-status');
+        upload.onclick = () => input.click();
+        input.onchange = async () => {
+            const files = Array.from(input.files || []);
+            if (!files.length || busy.current) return;
+            if (latestPhotos.current.length + files.length > 100) { status.textContent = '每棵树最多添加 100 张照片，请减少数量后重试。'; input.value = ''; return; }
+            busy.current = true; upload.disabled = download.disabled = clear.disabled = true;
+            const textures = []; let failed = 0;
+            for (let i = 0; i < files.length; i++) {
+                try {
+                    if (files[i].size > 20 * 1024 * 1024) throw new Error('单张照片请小于 20 MB');
+                    textures.push(await compressImage(files[i]));
+                } catch (error) { failed++; console.error(files[i].name, error); }
+                status.textContent = `正在处理 ${i + 1} / ${files.length}`;
+                await new Promise(resolve => setTimeout(resolve, 0));
+            }
+            setPhotos(previous => [...previous, ...textures]);
+            status.textContent = `已添加 ${textures.length} 张照片${failed ? `，${failed} 张无效或过大` : ''}`;
+            busy.current = false; upload.disabled = download.disabled = false;
+            clear.disabled = latestPhotos.current.length + textures.length === 0;
+            input.value = '';
+        };
+        clear.onclick = () => {
+            if (busy.current) return;
+            const old = latestPhotos.current;
+            latestPhotos.current = [];
+            globalState.mode = 'TREE'; globalState.zoomedIndex = -1;
+            window.dispatchEvent(new CustomEvent('christmas:mode', { detail: 'TREE' }));
+            setPhotos([]);
+            // Wait for React to detach meshes before releasing their textures.
+            setTimeout(() => old.forEach(texture => texture.dispose()), 100);
+            status.textContent = '照片已清空';
+        };
+        download.onclick = async () => {
+            if (busy.current) return;
+            busy.current = true; upload.disabled = download.disabled = clear.disabled = true;
+            status.textContent = '正在准备离线页面，首次下载需要读取内置 AI 模板…';
+            try {
+                await downloadTree(latestPhotos.current);
+                status.textContent = '下载已交给浏览器。保存 HTML 后可离线打开。';
+            } catch (error) { console.error(error); status.textContent = error.message; }
+            finally { busy.current = false; upload.disabled = download.disabled = false; clear.disabled = latestPhotos.current.length === 0; }
+        };
+        return () => { upload.onclick = input.onchange = download.onclick = clear.onclick = null; };
+    }, []);
+    return <>
+        <Canvas camera={{ position: [0, 0, 170], fov: 50 }} gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping }} dpr={[1, 1.5]} fallback={<p className="webgl-error">浏览器未启用 3D，请用系统浏览器打开并开启硬件加速。</p>}>
+            <color attach="background" args={['#050505']} />
+            <ambientLight intensity={0.2} />
+            <Environment files={getEnvironmentURL()} />
+            <ResponsiveCamera /><SceneReady /><CameraSync />
+            <SceneContent photos={photos} />
+            <EffectComposer disableNormalPass><Bloom luminanceThreshold={0.5} mipmapBlur intensity={1.5} /></EffectComposer>
+        </Canvas>
+        <ManualControls /><GestureController />
+    </>;
+};
+createRoot(document.getElementById('root')).render(<ErrorBoundary><App /></ErrorBoundary>);
+window.christmasDiagnostics = () => ({ mode: globalState.mode, photoCount: globalState.photoMeshesRef.length, zoomedIndex: globalState.zoomedIndex, frames: globalState.frames || 0, cameraActive: globalState.cameraActive || false, inferenceCount: globalState.inferenceCount || 0, cameraZ: globalState.camera?.position.z });

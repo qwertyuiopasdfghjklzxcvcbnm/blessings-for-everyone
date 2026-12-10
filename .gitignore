@@ -1,0 +1,13 @@
+node_modules/
+dist/
+verification/
+.build/
+.taste-skill/
+src/christmas/app.generated.jsx
+src/christmas/embedded-assets.js
+.env
+.env.*
+!.env.example
+*.log
+*.zip
+.DS_Store

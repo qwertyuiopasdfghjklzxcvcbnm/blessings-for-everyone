@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-type="software"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="修改标题、收件人、署名和祝福语，下载可以离线打开的弹窗式祝福。"><meta name="page-type" content="software"><meta name="site-kind" content="software"><title>弹窗式祝福 · 愿天下有情人终成眷属</title><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="./editor.css"></head>
+<body><a class="skip-link" href="#popup-form">跳到祝福编辑器</a><header class="site-header wrap"><a class="brand" href="../">← 所有祝福</a><span class="header-note">弹窗式祝福</span></header>
+<main class="editor-layout wrap"><section class="editor-panel"><p class="eyebrow">把想说的话写在这里</p><h1>一屏祝福，<br>送给重要的人。</h1><p class="editor-lead">沿用原版的代码背景与彩色弹窗，换成你的名字和心意。</p>
+<form id="popup-form" novalidate>
+<label for="gift-title">网页标题<span>浏览器标签页上显示的文字</span></label><input id="gift-title" name="title" maxlength="100" required>
+<label for="gift-recipient">收件人 · To</label><input id="gift-recipient" name="recipient" maxlength="60" required>
+<label for="gift-authors">署名 · ——<span>每行一位，弹窗会依次使用</span></label><textarea id="gift-authors" name="authors" rows="2" maxlength="1000" required></textarea>
+<label for="gift-messages">祝福语<span>每行一句，可以删除或重写</span></label><textarea id="gift-messages" name="messages" rows="6" maxlength="20000" required></textarea>
+<label for="gift-interval">弹窗间隔</label><select id="gift-interval" name="interval"><option value="1000">慢一些 · 1 秒</option><option value="600">刚刚好 · 0.6 秒</option><option value="300">热闹一点 · 0.3 秒</option></select>
+<button class="btn primary" type="submit">下载专属祝福</button><p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+</form></section>
+<section class="preview-panel" aria-labelledby="preview-title"><div class="preview-toolbar"><h2 id="preview-title">实时预览</h2><button class="btn subtle" type="button" id="preview-fullscreen">打开完整预览 ↗</button></div><iframe id="gift-preview" title="弹窗祝福预览" sandbox="allow-scripts"></iframe><p class="local-note">文字只在本机生成，下载后无需联网。</p></section></main><script src="./editor.js" defer></script></body></html>
