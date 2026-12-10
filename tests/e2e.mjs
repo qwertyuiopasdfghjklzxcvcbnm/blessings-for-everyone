@@ -17,14 +17,19 @@ if (!executablePath && process.platform === 'win32') {
     const local = resolve(process.env.LOCALAPPDATA || '', 'ms-playwright/chromium-1248/chrome-win64/chrome.exe');
     try { await access(local); executablePath = local; } catch {}
 }
-const browser = await chromium.launch({ executablePath, headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--use-fake-device-for-media-stream'] });
+// Match the full Chromium used locally, not the separate headless-shell build.
+// MediaPipe's video/WebGL path needs the complete browser graphics stack.
+const browser = await chromium.launch({ executablePath, ...(executablePath ? {} : { channel: 'chromium' }), headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--use-fake-device-for-media-stream'] });
 const results = [];
 const contexts = [];
+const observations = [];
 async function newPage(options = {}) {
     const context = await browser.newContext({ acceptDownloads: true, ...options });
     contexts.push(context);
     const page = await context.newPage();
-    const external = [], errors = [], failed = [];
+    const external = [], errors = [], failed = [], consoleMessages = [];
+    observations.push({ page, external, errors, failed, consoleMessages });
+    page.on('console', message => { if (['error', 'warning'].includes(message.type())) consoleMessages.push(message.text().slice(0, 3000)); });
     page.on('pageerror', error => errors.push(error.message));
     page.on('requestfailed', request => failed.push({ url: request.url().slice(0, 200), error: request.failure()?.errorText }));
     await page.route('**/*', route => {
@@ -80,7 +85,7 @@ try {
     await tree.page.waitForFunction(() => !document.getElementById('btn-upload').disabled && document.getElementById('upload-status').textContent.includes('无效'));
     await tree.page.getByRole('button', { name:'开启摄像头', exact: true }).click();
     await tree.page.waitForFunction(() => christmasDiagnostics().inferenceCount >= 2 || document.getElementById('camera-container').dataset.phase === 'error', null, { timeout: 120000 });
-    assert.equal(await tree.page.locator('#camera-container').getAttribute('data-phase'), 'running', await tree.page.locator('#status-pill').innerText());
+    assert.equal(await tree.page.locator('#camera-container').getAttribute('data-phase'), 'running', (await tree.page.locator('#status-pill').innerText()) + '\n' + JSON.stringify(observations[0].consoleMessages));
     assert.equal(await tree.page.locator('video').evaluate(video => getComputedStyle(video).opacity), '1');
     await tree.page.getByRole('button', { name:'关闭摄像头', exact: true }).click();
     await tree.page.waitForFunction(() => !document.querySelector('video').srcObject);
@@ -141,6 +146,9 @@ try {
     console.log(JSON.stringify(results, null, 2));
 } catch (error) {
     results.push({ test:'FAILED', pass:false, error:error.stack });
+    for (const item of observations) {
+        if (!item.page.isClosed()) results.push({ test:'browser-diagnostics', url:item.page.url(), errors:item.errors, failed:item.failed, console:item.consoleMessages });
+    }
     for (const context of contexts) for (const page of context.pages()) {
         try { await page.screenshot({ path: resolve(out, 'failure.png'), fullPage:true, timeout:5000 }); } catch {}
     }

@@ -140,7 +140,7 @@ export function GestureController() {
         const stopStream = () => { stream?.getTracks().forEach(track => track.stop()); globalState.cameraActive = false; };
         const fail = error => {
             if (disposed) return;
-            console.error('摄像头 / 手势识别失败', error);
+            console.error('摄像头 / 手势识别失败', error.name, error.message, error.stack);
             stopStream();
             landmarker?.close(); landmarker = null;
             cancelAnimationFrame(frame);
