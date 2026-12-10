@@ -224,13 +224,17 @@ export function GestureController() {
                 const simd = await FilesetResolver.isSimdSupported();
                 assets = await getVisionAssets(simd);
                 if (disposed) { assets.release(); return; }
-                const options = { baseOptions: { modelAssetBuffer: assets.model, delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 1 };
+                // VisionTaskOptions requires an explicit GPU canvas. Keep it
+                // separate from the 2D preview overlay and avoid depending on
+                // browser-specific implicit OffscreenCanvas initialization.
+                const options = { canvas: document.createElement('canvas'), baseOptions: { modelAssetBuffer: assets.model, delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 1 };
                 try { landmarker = await HandLandmarker.createFromOptions(assets.fileset, options); }
                 catch (gpuError) {
                     if (disposed) return;
                     console.warn('GPU 初始化失败，明确切换至 CPU', gpuError);
                     update('GPU 初始化失败 · 正在启用 CPU 识别…');
                     options.baseOptions.delegate = 'CPU';
+                    options.canvas = document.createElement('canvas');
                     landmarker = await HandLandmarker.createFromOptions(assets.fileset, options);
                 }
                 if (disposed) { landmarker.close(); return; }
