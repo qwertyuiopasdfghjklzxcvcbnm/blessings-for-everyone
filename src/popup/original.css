@@ -15,49 +15,6 @@
             line-height: 1.5;
         }
 
-        .code-background {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: -1;
-            padding: 20px;
-            font-size: 14px;
-            opacity: 0.3;
-            pointer-events: none;
-            white-space: pre;
-        }
-
-        .line-number {
-            color: #6e7681;
-            display: inline-block;
-            width: 40px;
-            text-align: right;
-            margin-right: 10px;
-            user-select: none;
-        }
-
-        .code-keyword {
-            color: #569cd6;
-        }
-
-        .code-string {
-            color: #ce9178;
-        }
-
-        .code-comment {
-            color: #6a9955;
-        }
-
-        .code-function {
-            color: #dcdcaa;
-        }
-
-        .code-variable {
-            color: #9cdcfe;
-        }
-
         .system-popup {
             position: absolute;
             background: #252526;

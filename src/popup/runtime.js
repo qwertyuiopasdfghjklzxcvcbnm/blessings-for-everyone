@@ -3,8 +3,6 @@
     'use strict';
     const config = JSON.parse(document.getElementById('blessing-data').textContent);
     document.title = config.title;
-    const background = document.getElementById('codeBackground');
-    background.textContent = Array.from({ length: 60 }, (_, i) => `${String(i + 1).padStart(2, '0')}  const wish = "愿你平安喜乐";`).join('\n');
     const types = config.popupTypes;
     const active = [];
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;

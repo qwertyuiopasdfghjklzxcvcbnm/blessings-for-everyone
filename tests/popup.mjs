@@ -20,6 +20,11 @@ if (!executablePath && process.platform === 'win32') {
 }
 const browser = await chromium.launch({ executablePath, ...(executablePath ? {} : {channel:'chromium'}), headless:true });
 const results = [];
+async function assertCleanBackdrop(frame) {
+    assert.equal(await frame.locator('#codeBackground, .code-background, .line-number').count(), 0);
+    assert.equal((await frame.locator('body').innerText()).includes('const wish ='), false);
+    assert.equal(await frame.locator('body').evaluate(body => getComputedStyle(body).backgroundColor), 'rgb(30, 30, 30)');
+}
 try {
     for (const width of [1440, 1024, 768, 390, 320]) {
         const context = await browser.newContext({ viewport:{width,height:900}, hasTouch:width<600, isMobile:width<600, acceptDownloads:true });
@@ -31,6 +36,8 @@ try {
             return route.continue();
         });
         await page.goto(origin+'/popup/');
+        await page.frameLocator('#gift-preview').locator('.popup-recipient').first().waitFor();
+        await assertCleanBackdrop(page.frameLocator('#gift-preview'));
         assert.equal((await page.locator('#gift-authors').inputValue()).split('\n').length, 49);
         assert.equal((await page.locator('#gift-messages').inputValue()).split('\n').length, 404);
         await page.locator('#preview-fullscreen').scrollIntoViewIfNeeded();
@@ -41,6 +48,7 @@ try {
         assert.equal(context.pages().length, tabs, 'Full preview must not open a blocked new window');
         const full = page.frameLocator('#full-gift-preview');
         await full.locator('.popup-recipient').first().waitFor();
+        await assertCleanBackdrop(full);
         assert.equal(await full.locator('.popup-recipient').first().innerText(), 'To: 你');
         const position = await full.locator('.popup-recipient').first().evaluate(element => {
             const r=element.getBoundingClientRect(), p=element.closest('.system-popup').getBoundingClientRect();
@@ -61,8 +69,11 @@ try {
             const pending=page.waitForEvent('download'); await page.getByRole('button',{name:'下载专属祝福',exact:true}).click();
             const download=await pending; const file=resolve(out,'popup-complete-template.html'); await download.saveAs(file);
             const html=await readFile(file,'utf8'); const config=JSON.parse(/<script id="blessing-data" type="application\/json">([\s\S]*?)<\/script>/.exec(html)[1]);
+            assert.equal(html.includes('codeBackground'), false);
+            assert.equal(html.includes('const wish ='), false);
             assert.deepEqual(config.messages, library.messages); assert.deepEqual(config.authors, library.authors); assert.equal(config.popupTypes.length,20);
             const saved=await context.newPage(); await saved.goto(pathToFileURL(file).href); await saved.locator('.popup-recipient').first().waitFor();
+            await assertCleanBackdrop(saved);
             assert.equal(await saved.locator('.popup-recipient').first().innerText(),'To: 你'); await saved.close();
             await page.locator('#gift-authors').fill('甲\n乙');
             await page.locator('[data-action="add-author"]').click(); await page.keyboard.type('新增署名');
@@ -82,7 +93,7 @@ try {
         }
         assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
         assert.deepEqual(errors,[]); assert.deepEqual(external,[]);
-        results.push({width,pass:true,templateMessages:404,editableAuthors:49,popupStyles:20,normalClick:true,modalPreview:true,toTopLeft:position});
+        results.push({width,pass:true,cleanBackdrop:true,templateMessages:404,editableAuthors:49,popupStyles:20,normalClick:true,modalPreview:true,toTopLeft:position});
         await context.close();
     }
     console.log(JSON.stringify(results,null,2));

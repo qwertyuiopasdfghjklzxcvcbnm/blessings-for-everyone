@@ -37,5 +37,5 @@ export function renderGift(input) {
     return `<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><title>${title}</title><style>${css}
 ${giftCSS}
-</style></head><body><!-- ${license} --><div class="code-background" id="codeBackground" aria-hidden="true"></div><nav class="gift-tools" aria-label="祝福播放控制"><button id="toggle" type="button">暂停祝福</button><button id="clear" type="button">清空弹窗</button></nav>${configTag(config)}<script>${runtime.replace(/<\/script/gi, '<\\/script')}</script></body></html>`;
+</style></head><body><!-- ${license} --><nav class="gift-tools" aria-label="祝福播放控制"><button id="toggle" type="button">暂停祝福</button><button id="clear" type="button">清空弹窗</button></nav>${configTag(config)}<script>${runtime.replace(/<\/script/gi, '<\\/script')}</script></body></html>`;
 }
