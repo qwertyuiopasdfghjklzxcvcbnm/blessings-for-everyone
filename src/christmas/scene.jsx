@@ -9,6 +9,7 @@ import { getEnvironmentURL } from './offline-runtime.js';
 import { GestureController, ManualControls, ResponsiveCamera, SceneReady, ErrorBoundary } from './controls.jsx';
 import { globalState } from './state.js';
 import { readConfig, downloadTree } from './personalize.js';
+import { applyMode } from './photo-state.js';
 
         // --- 全局状态 ---
 
@@ -77,12 +78,12 @@ import { readConfig, downloadTree } from './personalize.js';
                     const p = particles[i];
                     let targetPos, targetRot, targetScale = 1;
                     if (globalState.mode === 'ZOOM' && i === globalState.zoomedIndex) {
-                        const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
-                        targetPos = groupParent.current.worldToLocal(camera.position.clone().add(forward.multiplyScalar(60)));
-                        targetScale = 3.5; p.currentPos.lerp(targetPos, 0.1);
-                        mesh.position.copy(p.currentPos); mesh.scale.setScalar(THREE.MathUtils.lerp(mesh.scale.x, targetScale, 0.1));
-                        mesh.lookAt(camera.position); return;
+                        // The selected photo uses a crisp DOM viewer, so its
+                        // arrows, double-tap and delete control share exact bounds.
+                        mesh.visible = false;
+                        return;
                     }
+                    mesh.visible = true;
                     if (globalState.mode === 'ZOOM') { targetPos = p.scatterPos.clone().multiplyScalar(1.4); targetRot = p.orbitRotation; targetScale = 0.5; }
                     else if (globalState.mode === 'SCATTER') { targetPos = p.scatterPos; targetRot = p.orbitRotation; targetScale = 1.5; p.currentPos.y = Math.sin(globalState.time + i) * 2; }
                     else { targetPos = p.treePos; mesh.lookAt(0, p.currentPos.y, 0); mesh.rotateY(Math.PI); targetRot = mesh.rotation.clone(); targetScale = 0.8; }
@@ -98,7 +99,7 @@ import { readConfig, downloadTree } from './personalize.js';
             return (
                 <group ref={groupRef}>
                     {particles.map((p, i) => (
-                        <group key={i}>
+                        <group key={p.texture.uuid} onClick={event => { event.stopPropagation(); applyMode('ZOOM', i); }} onDoubleClick={event => { event.stopPropagation(); applyMode('ZOOM', i, { enlarged: true }); }}>
                             <mesh position={[0, 0, -0.3]}>
                                 <boxGeometry args={[p.width + 0.5, p.height + 0.5, 0.2]} />
                                 <meshPhysicalMaterial color="#ffd700" metalness={1} roughness={0.3} />

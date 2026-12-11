@@ -20,6 +20,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: node tests/popup.mjs
+      - run: node tests/photos.mjs
       - run: npm test
       - uses: actions/upload-artifact@v4
         if: always()

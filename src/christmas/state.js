@@ -6,6 +6,7 @@
             isHandPresent: false,
             time: 0,
             zoomedIndex: -1,
+            photoEnlarged: false,
             photoMeshesRef: [],
             camera: null
         };

@@ -4,12 +4,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
 import { getVisionAssets } from './offline-runtime.js';
 import { globalState } from './state.js';
-
-function applyMode(mode, index = -1) {
-    globalState.mode = mode;
-    globalState.zoomedIndex = index;
-    window.dispatchEvent(new CustomEvent('christmas:mode', { detail: mode }));
-}
+import { applyMode } from './photo-state.js';
 
 function focusPhoto(next = false) {
     const meshes = globalState.photoMeshesRef;
@@ -32,7 +27,10 @@ export function ManualControls() {
     const [mode, setMode] = useState(globalState.mode);
     const [notice, setNotice] = useState('拖动旋转 · 聚合 / 散开 · 查看照片');
     useEffect(() => {
-        const listener = event => setMode(event.detail);
+        const listener = event => {
+            setMode(event.detail);
+            if (event.detail !== 'ZOOM') setNotice('拖动旋转 · 聚合 / 散开 · 查看照片');
+        };
         const key = event => {
             if (/INPUT|TEXTAREA|SELECT/.test(event.target.tagName) || event.ctrlKey || event.metaKey || event.altKey) return;
             if (event.key === '1') applyMode('TREE');
@@ -47,8 +45,8 @@ export function ManualControls() {
         <div className="control-buttons">
             <button type="button" aria-pressed={mode === 'TREE'} onClick={() => applyMode('TREE')}>🎄 聚合</button>
             <button type="button" aria-pressed={mode === 'SCATTER'} onClick={() => applyMode('SCATTER')}>✨ 散开</button>
-            <button type="button" aria-pressed={mode === 'ZOOM'} onClick={() => {
-                setNotice(focusPhoto(true) ? '再次点击可切换照片 · 聚合 / 散开可退出' : '先上传照片，就能放大查看啦');
+            <button type="button" id="btn-photos" aria-pressed={mode === 'ZOOM'} onClick={() => {
+                setNotice(focusPhoto(true) ? '左右箭头切换 · 双击照片放大' : '先上传照片，就能放大查看啦');
             }}>🔎 照片</button>
         </div>
         <div className="control-notice" role="status">{notice}</div>

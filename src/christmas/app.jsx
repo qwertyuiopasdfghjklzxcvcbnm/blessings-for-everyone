@@ -9,6 +9,8 @@ import { GestureController, ManualControls, ResponsiveCamera, SceneReady, ErrorB
 import { globalState } from './state.js';
 import { readConfig, downloadTree } from './personalize.js';
 import { compressImage, createTextureFromBase64, CameraSync, SceneContent } from './scene.jsx';
+import { PhotoViewer } from './photo-viewer.jsx';
+import { applyMode } from './photo-state.js';
 const App = () => {
     const [photos, setPhotos] = useState([]);
     const latestPhotos = useRef([]);
@@ -66,8 +68,7 @@ const App = () => {
             if (busy.current) return;
             const old = latestPhotos.current;
             latestPhotos.current = [];
-            globalState.mode = 'TREE'; globalState.zoomedIndex = -1;
-            window.dispatchEvent(new CustomEvent('christmas:mode', { detail: 'TREE' }));
+            applyMode('TREE');
             setPhotos([]);
             // Wait for React to detach meshes before releasing their textures.
             setTimeout(() => old.forEach(texture => texture.dispose()), 100);
@@ -90,6 +91,20 @@ const App = () => {
             if (clear) clear.onclick = null;
         };
     }, []);
+    const deletePhoto = texture => {
+        if (busy.current) return false;
+        const current = latestPhotos.current;
+        const index = current.indexOf(texture);
+        if (index < 0) return false;
+        const next = current.filter(item => item !== texture);
+        latestPhotos.current = next;
+        setPhotos(next);
+        if (next.length) applyMode('ZOOM', Math.min(index, next.length - 1), { enlarged: globalState.photoEnlarged });
+        else applyMode('TREE');
+        document.getElementById('upload-status').textContent = next.length ? '照片已删除' : '照片已全部删除';
+        setTimeout(() => texture.dispose(), 100);
+        return true;
+    };
     return <>
         <Canvas camera={{ position: [0, 0, __CHRISTMAS_GIFT__ ? 150 : 170], fov: 50 }} gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping }} dpr={[1, 1.5]} fallback={<p className="webgl-error">浏览器未启用 3D，请用系统浏览器打开并开启硬件加速。</p>}>
             <color attach="background" args={['#050505']} />
@@ -99,8 +114,8 @@ const App = () => {
             <SceneContent photos={photos} />
             <EffectComposer disableNormalPass><Bloom luminanceThreshold={0.5} mipmapBlur intensity={1.5} /></EffectComposer>
         </Canvas>
-        <ManualControls /><GestureController />
+        <ManualControls /><GestureController /><PhotoViewer photos={photos} onDelete={deletePhoto} />
     </>;
 };
 createRoot(document.getElementById('root')).render(<ErrorBoundary><App /></ErrorBoundary>);
-window.christmasDiagnostics = () => ({ mode: globalState.mode, photoCount: globalState.photoMeshesRef.length, zoomedIndex: globalState.zoomedIndex, frames: globalState.frames || 0, cameraActive: globalState.cameraActive || false, inferenceCount: globalState.inferenceCount || 0, cameraZ: globalState.camera?.position.z });
+window.christmasDiagnostics = () => ({ mode: globalState.mode, photoCount: globalState.photoMeshesRef.length, zoomedIndex: globalState.zoomedIndex, photoEnlarged: globalState.photoEnlarged, frames: globalState.frames || 0, cameraActive: globalState.cameraActive || false, inferenceCount: globalState.inferenceCount || 0, cameraZ: globalState.camera?.position.z });
