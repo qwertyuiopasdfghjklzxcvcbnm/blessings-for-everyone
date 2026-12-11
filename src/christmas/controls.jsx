@@ -60,7 +60,7 @@ export function ResponsiveCamera() {
     useEffect(() => {
         const aspect = size.width / size.height;
         // Preserve the full tree on a narrow portrait screen.
-        camera.position.z = Math.max(170, 100 / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * aspect));
+        camera.position.z = Math.max(__CHRISTMAS_GIFT__ ? 150 : 170, 100 / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * aspect));
         camera.updateProjectionMatrix();
     }, [size.width, size.height, camera]);
     useEffect(() => {

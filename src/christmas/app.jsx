@@ -24,8 +24,10 @@ const App = () => {
     }, []);
     useEffect(() => {
         latestPhotos.current = photos;
-        document.getElementById('photo-count').textContent = `已添加 ${photos.length} 张照片`;
-        document.getElementById('btn-clear').disabled = photos.length === 0;
+        const count = document.getElementById('photo-count');
+        if (count) count.textContent = `已添加 ${photos.length} 张照片`;
+        const clear = document.getElementById('btn-clear');
+        if (clear) clear.disabled = photos.length === 0;
     }, [photos]);
     useEffect(() => {
         const input = document.getElementById('file-input');
@@ -33,12 +35,17 @@ const App = () => {
         const download = document.getElementById('btn-download');
         const clear = document.getElementById('btn-clear');
         const status = document.getElementById('upload-status');
+        const setBusy = value => {
+            busy.current = value;
+            for (const button of [upload, download, clear]) if (button) button.disabled = value;
+            if (!value && clear) clear.disabled = latestPhotos.current.length === 0;
+        };
         upload.onclick = () => input.click();
         input.onchange = async () => {
             const files = Array.from(input.files || []);
             if (!files.length || busy.current) return;
             if (latestPhotos.current.length + files.length > 100) { status.textContent = '每棵树最多添加 100 张照片，请减少数量后重试。'; input.value = ''; return; }
-            busy.current = true; upload.disabled = download.disabled = clear.disabled = true;
+            setBusy(true);
             const textures = []; let failed = 0;
             for (let i = 0; i < files.length; i++) {
                 try {
@@ -50,10 +57,11 @@ const App = () => {
             }
             setPhotos(previous => [...previous, ...textures]);
             status.textContent = `已添加 ${textures.length} 张照片${failed ? `，${failed} 张无效或过大` : ''}`;
-            busy.current = false; upload.disabled = download.disabled = false;
-            clear.disabled = latestPhotos.current.length + textures.length === 0;
+            setBusy(false);
+            if (clear) clear.disabled = latestPhotos.current.length + textures.length === 0;
             input.value = '';
         };
+        if (!__CHRISTMAS_GIFT__) {
         clear.onclick = () => {
             if (busy.current) return;
             const old = latestPhotos.current;
@@ -67,18 +75,23 @@ const App = () => {
         };
         download.onclick = async () => {
             if (busy.current) return;
-            busy.current = true; upload.disabled = download.disabled = clear.disabled = true;
+            setBusy(true);
             status.textContent = '正在准备离线页面，首次下载需要读取内置 AI 模板…';
             try {
                 await downloadTree(latestPhotos.current);
                 status.textContent = '下载已交给浏览器。保存 HTML 后可离线打开。';
             } catch (error) { console.error(error); status.textContent = error.message; }
-            finally { busy.current = false; upload.disabled = download.disabled = false; clear.disabled = latestPhotos.current.length === 0; }
+            finally { setBusy(false); }
         };
-        return () => { upload.onclick = input.onchange = download.onclick = clear.onclick = null; };
+        }
+        return () => {
+            upload.onclick = input.onchange = null;
+            if (download) download.onclick = null;
+            if (clear) clear.onclick = null;
+        };
     }, []);
     return <>
-        <Canvas camera={{ position: [0, 0, 170], fov: 50 }} gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping }} dpr={[1, 1.5]} fallback={<p className="webgl-error">浏览器未启用 3D，请用系统浏览器打开并开启硬件加速。</p>}>
+        <Canvas camera={{ position: [0, 0, __CHRISTMAS_GIFT__ ? 150 : 170], fov: 50 }} gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping }} dpr={[1, 1.5]} fallback={<p className="webgl-error">浏览器未启用 3D，请用系统浏览器打开并开启硬件加速。</p>}>
             <color attach="background" args={['#050505']} />
             <ambientLight intensity={0.2} />
             <Environment files={getEnvironmentURL()} />

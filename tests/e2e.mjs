@@ -76,11 +76,30 @@ try {
     const fresh = await newPage(); await fresh.page.goto(origin + '/christmas/'); await treeReady(fresh.page, 0);
     verified(fresh); await fresh.context.close();
     const offline = await newPage(); await offline.page.goto(pathToFileURL(savedTree).href); await treeReady(offline.page, 2);
-    const secondWait = offline.page.waitForEvent('download'); await offline.page.locator('#btn-download').click();
-    const second = await secondWait; await second.saveAs(resolve(out, 'downloads/reexported-tree.html'));
-    assert.equal(JSON.parse(/<script id="blessing-data" type="application\/json">([\s\S]*?)<\/script>/.exec(await readFile(resolve(out, 'downloads/reexported-tree.html'), 'utf8'))[1]).photos.length, 2);
-    await offline.page.locator('#btn-clear').click(); await offline.page.waitForFunction(() => christmasDiagnostics().photoCount === 0);
+    assert.equal(await offline.page.title(), 'Merry Christmas - Inertia Engine v8.0');
+    assert.equal(await offline.page.locator('h1').innerText(), 'MERRY CHRISTMAS');
+    assert.equal(await offline.page.locator('.instructions').evaluate(element => element.tagName), 'DIV');
+    assert.match(await offline.page.locator('.instructions').innerText(), /握拳.*聚合圣诞树/);
+    for (const selector of ['#btn-download', '#btn-clear', '#photo-count', '.back-link', '.tree-actions', '.local-note']) {
+        assert.equal(await offline.page.locator(selector).count(), 0, 'Gift must not contain editor UI: ' + selector);
+    }
+    assert.equal((await offline.page.locator('body').innerText()).includes('专属'), false);
+    assert.equal(await offline.page.locator('#touch-controls').isVisible(), false);
+    assert.match(await offline.page.locator('#btn-upload').innerText(), /上传照片.*批量/);
+    await offline.page.screenshot({ path: resolve(out, 'christmas-gift-desktop.png') });
+    // Keep the original template's upload interaction, without reintroducing an editor.
+    await offline.page.locator('#file-input').setInputFiles({ name:'gift-additional.png', mimeType:'image/png', buffer:Buffer.from(samples[0], 'base64') });
+    await offline.page.waitForFunction(() => christmasDiagnostics().photoCount === 3);
     verified(offline); await offline.context.close();
+    const phoneGift = await newPage({ viewport:{width:390,height:844}, isMobile:true, hasTouch:true });
+    await phoneGift.page.goto(pathToFileURL(savedTree).href); await treeReady(phoneGift.page, 2);
+    assert.equal(await phoneGift.page.locator('#btn-download').count(), 0);
+    await phoneGift.page.getByRole('button', { name:'✨ 散开', exact:true }).tap();
+    assert.equal(await phoneGift.page.evaluate(() => christmasDiagnostics().mode), 'SCATTER');
+    await phoneGift.page.screenshot({ path: resolve(out, 'christmas-gift-mobile.png') });
+    verified(phoneGift); await phoneGift.context.close();
+    await tree.page.locator('#btn-clear').click(); await tree.page.waitForFunction(() => christmasDiagnostics().photoCount === 0);
+    assert.equal(await tree.page.locator('#btn-download').count(), 1);
     await tree.page.locator('#file-input').setInputFiles({ name: 'broken.jpg', mimeType:'image/jpeg', buffer: Buffer.from('not an image') });
     await tree.page.waitForFunction(() => !document.getElementById('btn-upload').disabled && document.getElementById('upload-status').textContent.includes('无效'));
     await tree.page.getByRole('button', { name:'开启摄像头', exact: true }).click();
@@ -90,7 +109,7 @@ try {
     await tree.page.getByRole('button', { name:'关闭摄像头', exact: true }).click();
     await tree.page.waitForFunction(() => !document.querySelector('video').srcObject);
     verified(tree);
-    results.push({ test:'Christmas: zero initial photos; ordered upload; visitor isolation; personalized download; offline reopen/reexport/clear; corrupt image; local camera AI', pass:true, downloadedBytes:Buffer.byteLength(treeHTML), externalRequests:tree.external });
+    results.push({ test:'Christmas: editor has zero initial photos and export/clear; saved gift matches original panel with no nested editor; photos persist offline; original upload works; mobile gift controls; visitor isolation; corrupt image; local camera AI', pass:true, downloadedBytes:Buffer.byteLength(treeHTML), externalRequests:tree.external });
     await tree.context.close();
 
     const popup = await newPage({ viewport: { width:1440, height:1000 } });

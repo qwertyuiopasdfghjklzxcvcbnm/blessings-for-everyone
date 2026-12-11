@@ -44,22 +44,44 @@ const webRuntime = { name: 'site-local-models', setup(build) {
     build.onResolve({ filter: /offline-runtime\.js$/ }, () => ({ path: at('src/christmas/web-runtime.js') }));
 } };
 const entryPoints = [at('src/christmas/app.jsx')];
-const offline = await build({ ...baseBuild, entryPoints });
-const online = await build({ ...baseBuild, entryPoints, plugins: [webRuntime] });
+const offline = await build({ ...baseBuild, entryPoints, define: { ...baseBuild.define, __CHRISTMAS_GIFT__: 'true' } });
+const online = await build({ ...baseBuild, entryPoints, define: { ...baseBuild.define, __CHRISTMAS_GIFT__: 'false' }, plugins: [webRuntime] });
 let template = await readFile(at('src/christmas/template.html'), 'utf8');
 const readStyles = await readFile(at('src/christmas/mobile.css'), 'utf8') + '\n' + await readFile(at('src/christmas/additions.css'), 'utf8');
 template = template.replace('/*MOBILE_STYLES*/', () => (''));
 // Reinsert in the style block, without interpreting JS/CSS replacement tokens.
 template = template.replace('</style>', () => `${readStyles}\n</style>`);
 
-function htmlWith(bundle) {
+function htmlWith(bundle, gift = false) {
     const config = '<script id="blessing-data" type="application/json">{"version":1,"photos":[]}</script>';
     const bootstrap = `<script>window.addEventListener('error',function(e){var x=document.getElementById('loading-message');if(x)x.textContent='启动失败：'+(e.message||'请使用更新的系统浏览器');});setTimeout(function(){var x=document.getElementById('loader');if(x&&getComputedStyle(x).opacity!=='0'&&getComputedStyle(x).display!=='none'){document.getElementById('loading-message').textContent='启动超时，请检查浏览器版本与 3D 硬件加速。';x.querySelector('.spinner').style.display='none';}},20000);</script>`;
-    const markup = bundle.includes('data-offline-app') ? template.replace(/<a class="back-link"[^>]*>.*?<\/a>/, '') : template;
+    // A downloaded gift is the original presentation, not another editor.
+    // Retain the upload button from the user's original template, but none of
+    // the website-only download, clear, count, navigation or privacy toolbar.
+    const giftPanel = `    <div id="ui-panel">
+        <h1>MERRY CHRISTMAS</h1>
+        <div class="instructions">
+            • <span class="highlight">✊ 握拳</span> : 聚合圣诞树<br/>
+            • <span class="highlight">🖐 张开</span> : 星云散开 (自动旋转)<br/>
+            • <span class="highlight">👌 捏合</span> : 暂停并查看照片<br/>
+            • <span class="highlight">👋 挥动</span> : 惯性加速
+        </div>
+        <button id="btn-upload" class="upload-btn" type="button">📷 上传照片 (批量)</button>
+        <div id="upload-status" role="status"></div>
+        <input type="file" id="file-input" multiple accept="image/*">
+    </div>
+
+`;
+    const markup = gift ? template
+        .replace(/<title>.*?<\/title>/, '<title>Merry Christmas - Inertia Engine v8.0</title>')
+        .replace(/<meta name="description"[^>]*>/, '<meta name="description" content="Merry Christmas">')
+        .replace('<body>', '<body data-page="christmas-gift">')
+        .replace(/    <div id="ui-panel">[\s\S]*?(?=    <div id="root">)/, () => giftPanel)
+        : template;
     return markup.replace('<!--BLESSING_CONFIG-->', () => config).replace('<!--APP_BUNDLE-->', () => bootstrap + bundle + `<script id="third-party-notices" type="application/json">${safeJSON(notices)}</script>`);
 }
 const offlineCode = offline.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
-await writeFile(at('dist/christmas/standalone.html'), htmlWith(`<script data-offline-app>${offlineCode}</script>`));
+await writeFile(at('dist/christmas/standalone.html'), htmlWith(`<script data-offline-app>${offlineCode}</script>`, true));
 await writeFile(at('dist/christmas/app.js'), online.outputFiles[0].text);
 await writeFile(at('dist/christmas/index.html'), htmlWith('<script src="./app.js" defer></script>'));
 
