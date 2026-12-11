@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/serve.mjs",
-    "test": "node tests/e2e.mjs"
+    "test": "node tests/e2e.mjs",
+    "test:popup": "node tests/popup.mjs"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "0.10.0",

@@ -114,13 +114,20 @@ try {
 
     const popup = await newPage({ viewport: { width:1440, height:1000 } });
     await popup.page.goto(origin + '/popup/');
+    assert.equal((await popup.page.locator('#gift-authors').inputValue()).split('\n').length, 49);
+    assert.equal((await popup.page.locator('#gift-messages').inputValue()).split('\n').length, 404);
+    await popup.page.locator('#preview-fullscreen').click();
+    await popup.page.locator('#full-preview[open]').waitFor();
+    await popup.page.frameLocator('#full-gift-preview').locator('.popup-recipient').first().waitFor();
+    await popup.page.locator('#close-full-preview').click();
+    await popup.page.waitForFunction(() => !document.getElementById('full-preview').open);
     await popup.page.locator('#gift-title').fill('给星星的小惊喜');
     await popup.page.locator('#gift-recipient').fill('星星');
     await popup.page.locator('#gift-authors').fill('小耳\n晴天');
     await popup.page.locator('#gift-messages').fill('愿你平安喜乐\n愿好事如期而至');
     await popup.page.waitForTimeout(500);
     const frame = popup.page.frameLocator('#gift-preview');
-    await frame.locator('#recipient').filter({ hasText:'To: 星星' }).waitFor();
+    await frame.locator('.popup-recipient').first().filter({ hasText:'To: 星星' }).waitFor();
     await popup.page.waitForTimeout(1400);
     assert((await frame.locator('.message-author').allTextContents()).some(text => text.includes('小耳')));
     assert((await frame.locator('.message-author').allTextContents()).some(text => text.includes('晴天')));
@@ -130,7 +137,7 @@ try {
     const popupDownload = await popupWait; const savedPopup = resolve(out, 'downloads/personal-popup.html'); await popupDownload.saveAs(savedPopup);
     const gift = await newPage({ viewport: { width:390, height:844 }, isMobile:true, hasTouch:true });
     await gift.page.goto(pathToFileURL(savedPopup).href); assert.equal(await gift.page.title(), '给星星的小惊喜');
-    assert.equal(await gift.page.locator('#recipient').innerText(), 'To: 星星');
+    assert.equal(await gift.page.locator('.popup-recipient').first().innerText(), 'To: 星星');
     await gift.page.getByRole('button', { name:'暂停祝福', exact:true }).tap();
     const count = await gift.page.locator('.system-popup').count(); await gift.page.waitForTimeout(800);
     assert.equal(await gift.page.locator('.system-popup').count(), count);
@@ -138,13 +145,13 @@ try {
     verified(gift); await gift.context.close();
     const malicious = '</script><img src=x onerror=window.__xss=1>';
     await popup.page.locator('#gift-recipient').fill(malicious); await popup.page.waitForTimeout(500);
-    await frame.locator('#recipient').filter({ hasText: malicious }).waitFor();
+    await frame.locator('.popup-recipient').first().filter({ hasText: malicious }).waitFor();
     assert.equal(await frame.locator('img').count(), 0);
     assert.equal(await popup.page.evaluate(() => window.__xss), undefined);
     await popup.page.locator('#gift-title').fill(''); await popup.page.getByRole('button', { name:'下载专属祝福', exact:true }).click();
     assert.match(await popup.page.locator('#form-status').innerText(), /填写网页标题/);
     verified(popup); await popup.context.close();
-    results.push({ test:'Popup: editable tab title, To, multiple signatures, messages; live preview; offline download; mobile pause/clear; HTML injection escaping; required fields', pass:true });
+    results.push({ test:'Popup: original 404 messages and 49 editable authors; normal-click full preview; To in popup top-left; editable title/signatures/messages; offline download; mobile pause/clear; HTML injection escaping; required fields', pass:true });
 
     for (const width of [1440,1024,768,390,320]) {
         const t = await newPage({ viewport: { width, height: width < 600 ? 844 : 900 } });

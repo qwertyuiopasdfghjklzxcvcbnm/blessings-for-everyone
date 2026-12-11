@@ -5,9 +5,13 @@
 <form id="popup-form" novalidate>
 <label for="gift-title">网页标题<span>浏览器标签页上显示的文字</span></label><input id="gift-title" name="title" maxlength="100" required>
 <label for="gift-recipient">收件人 · To</label><input id="gift-recipient" name="recipient" maxlength="60" required>
-<label for="gift-authors">署名 · ——<span>每行一位，弹窗会依次使用</span></label><textarea id="gift-authors" name="authors" rows="2" maxlength="1000" required></textarea>
-<label for="gift-messages">祝福语<span>每行一句，可以删除或重写</span></label><textarea id="gift-messages" name="messages" rows="6" maxlength="20000" required></textarea>
-<label for="gift-interval">弹窗间隔</label><select id="gift-interval" name="interval"><option value="1000">慢一些 · 1 秒</option><option value="600">刚刚好 · 0.6 秒</option><option value="300">热闹一点 · 0.3 秒</option></select>
+<label for="gift-authors">署名 · —— <output id="author-count"></output><span>内置模板署名；每行一位，可直接删除、修改或另起一行添加</span></label><textarea id="gift-authors" name="authors" rows="6" maxlength="10000" required></textarea>
+<div class="field-tools"><button type="button" data-action="add-author">添加一行</button><button type="button" data-action="restore-authors">恢复模板署名</button><button type="button" data-action="clear-authors">清空署名</button></div>
+<label for="gift-messages">祝福语 <output id="message-count"></output><span>原模板完整文案；每行一句，可删改或添加。{recipient} 会替换成收件人的名字。</span></label><textarea id="gift-messages" name="messages" rows="9" maxlength="200000" required></textarea>
+<div class="field-tools"><button type="button" data-action="restore-messages">恢复模板祝福语</button></div>
+<label for="gift-interval">弹窗间隔</label><select id="gift-interval" name="interval"><option value="1000">慢一些 · 1 秒</option><option value="600">刚刚好 · 0.6 秒</option><option value="300">热闹一点 · 0.3 秒</option><option value="200">原模板速度 · 0.2 秒</option></select>
 <button class="btn primary" type="submit">下载专属祝福</button><p class="form-status" id="form-status" role="status" aria-live="polite"></p>
 </form></section>
-<section class="preview-panel" aria-labelledby="preview-title"><div class="preview-toolbar"><h2 id="preview-title">实时预览</h2><button class="btn subtle" type="button" id="preview-fullscreen">打开完整预览 ↗</button></div><iframe id="gift-preview" title="弹窗祝福预览" sandbox="allow-scripts"></iframe><p class="local-note">文字只在本机生成，下载后无需联网。</p></section></main><script src="./editor.js" defer></script></body></html>
+<section class="preview-panel" aria-labelledby="preview-title"><div class="preview-toolbar"><h2 id="preview-title">实时预览</h2><button class="btn subtle" type="button" id="preview-fullscreen">打开完整预览 ↗</button></div><iframe id="gift-preview" title="弹窗祝福预览" sandbox="allow-scripts"></iframe><p class="local-note">文字只在本机生成，下载后无需联网。</p></section></main>
+<dialog id="full-preview" aria-labelledby="full-preview-title"><div class="full-preview-toolbar"><h2 id="full-preview-title">完整预览</h2><button type="button" id="close-full-preview" autofocus aria-label="关闭完整预览">关闭预览 ×</button></div><iframe id="full-gift-preview" title="完整弹窗祝福预览" sandbox="allow-scripts"></iframe></dialog>
+<script src="./editor.js" defer></script></body></html>

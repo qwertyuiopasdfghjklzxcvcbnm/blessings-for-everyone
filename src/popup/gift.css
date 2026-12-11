@@ -1,0 +1,13 @@
+html, body { height: 100%; min-height: 100%; }
+.code-background { z-index: 0; overflow: hidden; opacity: .25; }
+.gift-tools { position: fixed; z-index: 100000; bottom: max(16px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: flex; gap: 8px; padding: 8px; border: 1px solid #62564d; border-radius: 12px; background: #252526; }
+.gift-tools button { min-height: 44px; padding: 8px 14px; white-space: nowrap; border: 1px solid #665f50; border-radius: 6px; background: #34342e; color: #eee4cd; cursor: pointer; }
+.gift-tools button:hover { background: #4a493c; }
+button:focus-visible { outline: 2px solid #dcdcaa; outline-offset: 3px; }
+.system-popup { touch-action: none; transition: opacity .3s ease, transform .3s ease; overflow-wrap: anywhere; }
+.close-btn { width: 44px; height: 44px; top: 0; right: 0; background: transparent; }
+.popup-content { padding-right: 22px; }
+.popup-recipient { font-size: 12px; font-weight: 500; line-height: 1.5; margin: 0 0 9px; color: #dcdcaa; text-align: left; }
+.message-author { color: #c5bdb3; }
+.message-time { color: #aaa39a; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

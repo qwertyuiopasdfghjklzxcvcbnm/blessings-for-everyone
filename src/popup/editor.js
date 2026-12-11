@@ -4,6 +4,10 @@ import { saveHTML } from '../shared/download.js';
 const form = document.getElementById('popup-form');
 const preview = document.getElementById('gift-preview');
 const status = document.getElementById('form-status');
+const fullPreview = document.getElementById('full-preview');
+const fullFrame = document.getElementById('full-gift-preview');
+const fullButton = document.getElementById('preview-fullscreen');
+let previousOverflow = '';
 for (const name of ['title', 'recipient', 'authors', 'messages', 'interval']) {
     form.elements[name].value = Array.isArray(defaults[name]) ? defaults[name].join('\n') : defaults[name];
 }
@@ -15,6 +19,9 @@ function readForm() {
     });
 }
 function update() {
+    const count = value => value.split('\n').filter(line => line.trim()).length;
+    document.getElementById('author-count').textContent = `（${count(form.elements.authors.value)} 个）`;
+    document.getElementById('message-count').textContent = `（${count(form.elements.messages.value)} 条）`;
     try {
         const config = readForm();
         preview.srcdoc = renderGift(config);
@@ -24,6 +31,20 @@ function update() {
 }
 let debounce;
 form.addEventListener('input', () => { clearTimeout(debounce); debounce = setTimeout(update, 250); });
+form.addEventListener('change', () => { clearTimeout(debounce); update(); });
+form.addEventListener('click', event => {
+    const button = event.target.closest('button[data-action]');
+    if (!button) return;
+    const authors = form.elements.authors;
+    if (button.dataset.action === 'add-author') {
+        authors.value = authors.value.replace(/\s+$/, '') + (authors.value.trim() ? '\n' : '');
+        authors.focus(); authors.setSelectionRange(authors.value.length, authors.value.length);
+    }
+    if (button.dataset.action === 'restore-authors') authors.value = defaults.authors.join('\n');
+    if (button.dataset.action === 'clear-authors') { authors.value = ''; authors.focus(); }
+    if (button.dataset.action === 'restore-messages') form.elements.messages.value = defaults.messages.join('\n');
+    clearTimeout(debounce); update();
+});
 form.addEventListener('submit', event => {
     event.preventDefault();
     clearTimeout(debounce);
@@ -33,14 +54,20 @@ form.addEventListener('submit', event => {
         status.textContent = '下载已交给浏览器。保存 HTML 后可离线打开。';
     } catch (error) { status.textContent = error.message; }
 });
-document.getElementById('preview-fullscreen').addEventListener('click', () => {
+fullButton.addEventListener('click', () => {
     try {
-        const html = renderGift(readForm());
-        const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
-        const opened = window.open(url, '_blank');
-        if (opened) opened.opener = null;
-        else status.textContent = '预览窗口被浏览器拦截，请允许弹窗后重试。';
-        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        fullFrame.srcdoc = renderGift(readForm());
+        if (!fullPreview.open) {
+            previousOverflow = document.body.style.overflow;
+            fullPreview.showModal();
+            document.body.style.overflow = 'hidden';
+        }
     } catch (error) { status.textContent = error.message; }
+});
+document.getElementById('close-full-preview').addEventListener('click', () => fullPreview.close());
+fullPreview.addEventListener('close', () => {
+    fullFrame.srcdoc = '';
+    document.body.style.overflow = previousOverflow;
+    fullButton.focus({ preventScroll: true });
 });
 update();

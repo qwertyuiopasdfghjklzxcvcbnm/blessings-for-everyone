@@ -10,9 +10,21 @@ form > .btn { width: 100%; margin-top: 26px; }
 .form-status { font-size: 12px; line-height: 1.7; color: var(--p-muted); min-height: 3em; margin-top: 12px; overflow-wrap: anywhere; }
 .preview-panel { position: sticky; top: 24px; }
 .preview-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
-.preview-toolbar h2 { font-size: 16px; font-weight: 500; }
+.preview-toolbar h2 { font-size: 16px; font-weight: 500; margin: 0; }
 .preview-toolbar .btn { font-size: 12px; }
 iframe { width: 100%; height: min(720px, 78vh); min-height: 460px; display: block; border: 1px solid #b5aaa5; border-radius: 14px; background: #1e1e1e; }
 .preview-panel .local-note { font-size: 12px; color: var(--p-muted); margin: 14px 0; }
+.field-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.field-tools button { min-height: 44px; padding: 8px 12px; border: 1px solid #b5aaa5; border-radius: 8px; background: transparent; color: var(--p-ink); cursor: pointer; font-size: 12px; }
+.field-tools button:hover { background: #e1dad7; }
+label output { font-size: 12px; color: var(--p-muted); font-weight: 400; }
+#full-preview { width: min(1280px, calc(100vw - 32px)); height: calc(100dvh - 32px); max-width: none; max-height: none; margin: auto; padding: 0; border: 1px solid #82796e; border-radius: 12px; background: #1e1e1e; color: #eee4cd; overflow: hidden; }
+#full-preview::backdrop { background: rgba(0, 0, 0, .72); }
+.full-preview-toolbar { height: 58px; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 7px 12px 7px 18px; background: #252526; }
+.full-preview-toolbar h2 { font-size: 15px; font-weight: 500; margin: 0; }
+#close-full-preview { min-height: 44px; padding: 8px 14px; color: #eee4cd; background: #39382f; border: 1px solid #756a55; border-radius: 8px; cursor: pointer; }
+#full-gift-preview { border: 0; border-radius: 0; width: 100%; height: calc(100% - 58px); min-height: 0; }
+@media(max-width: 700px) { #full-preview { width: 100vw; height: 100dvh; border: 0; border-radius: 0; } }
 @media(max-width: 900px) { .editor-layout { gap: 28px; } }
 @media(max-width: 700px) { .editor-layout { display: flex; flex-direction: column; padding-top: 20px; gap: 32px; } .editor-panel, .preview-panel { width: 100%; } .editor-panel h1 { font-size: 34px; } .preview-panel { position: static; } iframe { height: 540px; min-height: 400px; } .preview-toolbar { flex-wrap: wrap; } }
+.site-header { position: static; transform: none; }
