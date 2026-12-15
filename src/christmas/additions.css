@@ -7,7 +7,7 @@
 .text-btn:disabled { opacity: .4; cursor: default; }
 @media (min-width: 601px) and (hover: hover) and (pointer: fine) {
     body[data-page="christmas-gift"] #ui-panel { top: 30px; left: 30px; }
-    body[data-page="christmas-gift"] #touch-controls { display: none; }
+
 }
 #photo-count { font-size: 12px; color: #ead9b5; margin: 12px 0 4px; }
 .local-note { max-width: 240px; font-size: 11px; line-height: 1.6; color: #bfb6a3; }
@@ -61,3 +61,15 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
     #photo-exit { font-size: 11px; padding-inline: 10px; }
 }
 @media (max-height: 500px) and (orientation: landscape) { #photo-viewer { padding: 64px 64px 78px; gap: 8px; } }
+
+/* Let the five instruction lines size their own box, independent of the heading. */
+#ui-panel .instructions {
+    width: max-content;
+    box-sizing: border-box;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+#ui-panel h1 { overflow-wrap: anywhere; }
+@media (min-width: 601px) {
+    #ui-panel { max-width: min(46vw, calc(100vw - 280px)); }
+}

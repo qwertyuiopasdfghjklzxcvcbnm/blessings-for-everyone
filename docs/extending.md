@@ -10,7 +10,7 @@
   label: '生日',
   description: '写下祝福，制作一份生日礼物。',
   path: './birthday/',
-  number: '03'
+  number: '04'
 }
 ```
 

@@ -26,5 +26,16 @@
 ## 项目图片与字体
 
 - `assets/previews/tree.png` 是本项目无照片状态的真实场景截图，不含用户上传图片。
-- 不包含私人照片、聊天文件或原始备份。署名库按用户要求恢复原模板预置署名，均可编辑或删除；祝福文案中的个人昵称统一替换为收件人占位符。
-- 界面使用设备本地字体，不再加载 Google Fonts。Host Grotesk / JetBrains Mono 仅为 CSS 首选字体名；未安装时使用系统字体，本仓库不分发字体文件。
+- 不包含访问者私人照片、聊天文件或私有原始备份。署名库按用户要求恢复原模板预置署名，均可编辑或删除；祝福文案中的个人昵称统一替换为收件人占位符。
+- 首页及制作器使用设备本地字体，不加载 Google Fonts；Host Grotesk / JetBrains Mono 仅为 CSS 首选字体名，不分发这两个字体。新接入的原版模板自带字体保留为本地模板素材，详见下节。
+
+## Awesome-Love-Code 原版模板
+
+- 上游：[sun0225SUN/Awesome-Love-Code](https://github.com/sun0225SUN/Awesome-Love-Code)，固定提交 `1de3abc7aac35bcfaceadc0ee8cac3d194846be0`。
+- 原项目总许可：MIT，Copyright (c) 2022 小孙同学。许可原文、上游 README、34 套 Web 页面、上游预览图及逐文件 SHA-256 清单保留在 `vendor/awesome-love-code/`。构建会校验原始文件，兼容修复不回写这些文件。
+- 这里只把 **Web/001–034** 集成为可运行网页；Python、MatLab、C/C++、Vbs、C# 程序没有伪装成浏览器页面。
+- 模板中的示例姓名、文案、相册和音乐属于上游示例，不是访问者数据，也不是本项目用户的私人照片。模板标题和可见文字可在本地替换。上游 README 中的 032 / 034 等单项作者说明继续保留。
+- 模板自带 jQuery、Three.js、GSAP、Swiper、TypeIt、字体及其他脚本，各自原始版权注释保留；其各自许可，以及图片、音乐和模型的权利说明，不被本项目 MIT 取代。
+- 补取资源的 URL、成功 / 失败记录和 SHA-256 在 `assets/love-deps/SOURCES.json`。补取包括固定版本 jQuery、Vue、Zepto、WOW、jquery.countdown、原版鼠标特效脚本和原版 3D 心形 OBJ 模型。模型来源 `https://assets.codepen.io/127738/heart_2.obj`，只做本地内嵌，不重绘模型。
+- 旧统计 / 推广脚本在运行入口停用，旧 Google Fonts 请求移除；失效外链音乐不替换成另一首歌。上游缺失的装饰字体 / 背景使用原有底色和系统字体回退。015 的 404 火花贴图改为本地光点，017 失效封面采用该模板已有风景图，025 的原版头像已重试补取并迁到本地；这些兼容变更在下载包的 `INTEGRATION.txt` 中注明。
+- 新增模板库界面使用上游真实预览图，不把这些预览图称为本项目制作或新的原创作品。

@@ -24,11 +24,31 @@ function focusPhoto(next = false) {
 }
 
 export function ManualControls() {
+    const [more,setMore]=useState(false);
+    const menu=useRef(null);
+    useEffect(()=>{
+        if(!more)return;
+        const outside=e=>{if(!menu.current?.contains(e.target))setMore(false)};
+        const escape=e=>{if(e.key==='Escape')setMore(false)};
+        document.addEventListener('pointerdown',outside);
+        document.addEventListener('keydown',escape);
+        return ()=>{
+            document.removeEventListener('pointerdown',outside);
+            document.removeEventListener('keydown',escape);
+        };
+    },[more]);
+    function turn(x,y){
+        if(globalState.mode==='ZOOM')applyMode('TREE');
+        globalState.rotationVelocity.x=x;
+        globalState.rotationVelocity.y=y;
+        globalState.resetView=!x&&!y;
+    }
     const [mode, setMode] = useState(globalState.mode);
     const [notice, setNotice] = useState('拖动旋转 · 聚合 / 散开 · 查看照片');
     useEffect(() => {
         const listener = event => {
             setMode(event.detail);
+            setMore(false);
             if (event.detail !== 'ZOOM') setNotice('拖动旋转 · 聚合 / 散开 · 查看照片');
         };
         const key = event => {
@@ -48,6 +68,16 @@ export function ManualControls() {
             <button type="button" id="btn-photos" aria-pressed={mode === 'ZOOM'} onClick={() => {
                 setNotice(focusPhoto(true) ? '左右箭头切换 · 双击照片放大' : '先上传照片，就能放大查看啦');
             }}>🔎 照片</button>
+            <div ref={menu}>
+                <button type="button" aria-expanded={more} aria-controls="view-options" onClick={()=>setMore(!more)}>更多</button>
+                <div id="view-options" role="group" aria-label="调整视角" hidden={!more}>
+                    <button type="button" onClick={()=>turn(0,-.032)}>左转</button>
+                    <button type="button" onClick={()=>turn(0,0)}>回正</button>
+                    <button type="button" onClick={()=>turn(0,.036)}>右转</button>
+                    <button type="button" onClick={()=>turn(-.017,.002)}>仰视</button>
+                    <button type="button" onClick={()=>turn(.017,.002)}>俯视</button>
+                </div>
+            </div>
         </div>
         <div className="control-notice" role="status">{notice}</div>
     </nav>;

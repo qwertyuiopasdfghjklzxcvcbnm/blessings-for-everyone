@@ -1,4 +1,4 @@
-const asset = path => new URL('./assets/' + path, location.href).href;
+const asset = path => new URL('./assets/' + path, document.baseURI).href;
 export const getEnvironmentURL = () => asset('environment.hdr');
 
 export async function getVisionAssets(simd) {

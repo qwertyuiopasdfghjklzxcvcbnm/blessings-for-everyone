@@ -1,0 +1,394 @@
+import { unzipSync,zipSync,strFromU8,strToU8 } from 'fflate';
+import { templates as loveTemplates,upstreamURL } from './templates.js';
+import trees from '../xmas/templates.json';
+const christmas=document.body.classList.contains('xmas-page');
+const templates=christmas ? [
+    {id:'原创',name:'照片圣诞树',category:'上传照片',thumbnail:'../assets/previews/tree.png',href:'../christmas/'},
+    ...trees
+] : loveTemplates;
+import { customizeHTML } from './adapter.js';
+import { configTag, saveHTML } from '../shared/download.js';
+
+const nativeTree={...templates[0],id:'tree',title:'Merry Christmas',designWidth:1000,designHeight:750,defaultTexts:['MERRY CHRISTMAS']};
+const isTree=()=>christmas && selected===nativeTree;
+let treePhotos=[];
+const backgrounds=['012','013','015','016','017','018','021','022','023','024','025','026'];
+const photoLimits={...Object.fromEntries(backgrounds.map(id=>[id,1])),'011':60,'019':10,'002':100,'005':80,'007':12,'008':100};
+const supportsPhotos=entry=>christmas && (entry===nativeTree || !!photoLimits[entry?.id]);
+async function initialPhoto(file){
+    if(file.size>20*1024*1024)throw Error('单张照片不能超过 20 MB');
+    const src=URL.createObjectURL(file);
+    try {
+        const image=new Image();
+        image.src=src;
+        await image.decode();
+        const scale=Math.min(1,1024/Math.max(image.naturalWidth,image.naturalHeight));
+        const canvas=document.createElement('canvas');
+        canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+        canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+        canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+        return canvas.toDataURL('image/jpeg',0.88);
+    } finally { URL.revokeObjectURL(src); }
+}
+const withPhotos=(html,photos)=>html.replace(/<script id="blessing-data"[^>]*>[\s\S]*?<\/script>/,()=>configTag({version:1,photos}));
+
+const $ = id => document.getElementById(id);
+const make = (tag,className,text) => {const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node;};
+let category='全部',selected=null,sourceHTML='',personal=true,loadNumber=0,manifest=[];
+const preview=$('template-preview'),largeFrame=$('large-template-frame'),dialog=$('large-preview');
+const previewConfigs=window.__loveTemplatePreviews=new WeakMap();
+const busy = value => {for(const id of ['apply-template','download-template','reset-template'])$(id).disabled=value;};
+function renderGallery() {
+    const query=$('template-search').value.trim().toLowerCase();
+    const found=templates.filter(t=>{
+        const tags=[t.category];
+        if(christmas && photoLimits[t.id]){
+            tags.push(backgrounds.includes(t.id)?'更换背景图':'上传照片');
+        }
+        return (category==='全部'||tags.includes(category)) &&
+            [t.id,t.name,...tags].join(' ').toLowerCase().includes(query);
+    });
+    const fragment=document.createDocumentFragment();
+    for(const t of found){
+        const card=make('a','template-card');card.href=christmas ? '#preview='+(t.href?'tree':t.id) : `#template=${t.id}`;card.dataset.template=t.id;card.setAttribute('aria-label',christmas?t.name+'，预览成品':`${t.id} ${t.name}，使用原版模板`);
+        const visual=make('div','template-image'),image=make('img');image.src=t.thumbnail;image.alt=`${t.name}的原版预览`;image.loading='lazy';image.width=640;image.height=480;visual.append(image,make('span','template-id',t.id));
+        const heading=make('div','template-card-heading');heading.append(make('h2','',t.name),make('span','','↗'));card.append(visual,heading,make('span','template-category',t.category));fragment.append(card);
+    }
+    $('template-grid').replaceChildren(fragment);$('template-count').textContent=`${String(found.length).padStart(2,'0')} / ${templates.length} 个模板`;$('no-results').hidden=found.length!==0;
+}
+for(const name of ['全部',...new Set([...(christmas?['上传照片','更换背景图']:[]),...templates.map(t=>t.category)])]){
+    const button=make('button','',name);button.type='button';button.setAttribute('aria-pressed',String(name===category));button.onclick=()=>{category=name;for(const item of $('template-filters').children)item.setAttribute('aria-pressed',String(item===button));renderGallery();};$('template-filters').append(button);
+}
+$('template-search').addEventListener('input',renderGallery);renderGallery();
+
+function addReplacement(from='',to=from) {
+    if($('replacement-list').children.length>=40){$('template-status').textContent='每个作品最多设置 40 条替换。';return;}
+    const row=make('div','replacement-row'),top=make('div','replacement-row-top'),left=make('label','','原版文字'),a=make('input'),right=make('label','','替换成'),b=make('input'),remove=make('button','remove-replacement','×');
+    a.value=from;a.maxLength=1000;a.className='replace-from';b.value=to;b.maxLength=1000;b.className='replace-to';remove.type='button';remove.setAttribute('aria-label','删除这条文案替换');remove.onclick=()=>row.remove();left.append(a);right.append(b);top.append(left,remove);row.append(top,right);$('replacement-list').append(row);
+    return b;
+}
+$('add-replacement').onclick=()=>addReplacement()?.focus();
+function configuration(validate=true) {
+    const title=$('template-title').value.trim();
+    if(validate&&!title){$('template-title').reportValidity();throw new Error('请填写网页标题。');}
+    const replacements=[...$('replacement-list').children].map(row=>({from:row.querySelector('.replace-from').value,to:row.querySelector('.replace-to').value})).filter(row=>row.from);
+    if(new Set(replacements.map(r=>r.from)).size!==replacements.length)throw new Error('原版文字有重复，请合并后再预览或下载。');
+    const config={version:1,template:selected.id,title,replacements};
+    if(isTree()){
+        config.photoFrame=$('tree-frame').value;
+        config.photoLayout=$('tree-layout').value;
+        const original='MERRY CHRISTMAS';
+        const rule=replacements.find(r=>r.from.trim().toUpperCase()===original && r.to!==r.from);
+        config.heading=rule ? rule.to : (title && title!==nativeTree.title ? title : original);
+    }
+    if(supportsPhotos(selected) && !isTree())config.initialPhotos=treePhotos;
+    return config;
+}
+function syncTreeTitle(){
+    if(!isTree() || !personal || !sourceHTML)return;
+    try{
+        const config=configuration(false);
+        preview.contentWindow?.syncTreeHeading?.(config);
+    }catch(error){$('template-status').textContent=error.message;}
+}
+$('template-title').addEventListener('input',syncTreeTitle);
+$('replacement-list').addEventListener('input',syncTreeTitle);
+$('replacement-list').addEventListener('click',event=>{
+    if(event.target.closest('.remove-replacement'))syncTreeTitle();
+});
+preview.addEventListener('load',syncTreeTitle);
+const titleHint=make('p','field-hint','树上标题默认跟随网页标题。单独修改下方 MERRY CHRISTMAS 的替换文字，可让两处标题不同。');
+titleHint.hidden=true;
+$('template-title').closest('label').after(titleHint);
+function fitFrame(frame,stage) {
+    if(!selected)return;
+    // Render the tree at the same CSS viewport as the downloaded page.
+    const width=christmas?window.innerWidth:(selected.designWidth||1100);
+    const height=christmas?window.innerHeight:(selected.designHeight||800);
+    if(stage.id==='preview-stage')stage.style.aspectRatio=christmas?width+' / '+height:'';
+    const scale=Math.min(stage.clientWidth/width,stage.clientHeight/height);
+    Object.assign(frame.style,{width:width+'px',height:height+'px',transform:`scale(${scale})`,left:(stage.clientWidth-width*scale)/2+'px',top:(stage.clientHeight-height*scale)/2+'px'});
+}
+const note=document.querySelector('.download-note'),standardNote=note.textContent;
+const downloadButton=$('download-template'),standardDownload=downloadButton.textContent;
+const photoTools=make('div','initial-photos');
+photoTools.hidden=true;
+const count=make('span','field-hint'),clearPhotos=make('button','inline-button','清空照片');
+clearPhotos.type='button';
+const addPhotos=make('button','btn subtle','＋ 添加初始照片');
+addPhotos.type='button';
+addPhotos.id='add-initial-photos';
+const picker=make('input');
+picker.type='file';
+picker.multiple=true;
+picker.accept='image/jpeg,image/png,image/webp,image/gif';
+picker.hidden=true;
+const photoRow=make('div','replacement-heading');
+photoRow.append(count,clearPhotos);
+const treeStyles=make('div','tree-styles');
+treeStyles.innerHTML='<label>照片相框<select id="tree-frame"><option value="gold">金色细框</option><option value="instant">拍立得白框</option></select></label>'+
+    '<label>照片排列<select id="tree-layout"><option value="random">随机分布</option><option value="spiral">螺旋排列</option></select></label>';
+treeStyles.onchange=()=>{personal=true;updatePreview();};
+photoTools.append(treeStyles,addPhotos,picker,photoRow);
+document.querySelector('.form-actions').before(photoTools);
+let pendingFiles=null;
+addPhotos.onclick=()=>picker.click();
+// Forward to the same image processor as the in-tree upload button.
+function deliverFiles(){
+    const input=preview.contentDocument?.getElementById('file-input');
+    if(!pendingFiles || !input?.onchange || !preview.contentDocument.body.hasAttribute('data-tree-editor'))return;
+    input.files=pendingFiles;
+    pendingFiles=null;
+    input.dispatchEvent(new Event('change'));
+}
+picker.onchange=async()=>{
+    if(!sourceHTML || !picker.files.length || !supportsPhotos(selected))return;
+    if(!isTree()){
+        const files=Array.from(picker.files),limit=photoLimits[selected.id],generation=loadNumber;
+        picker.value='';
+        const status=$('template-status');
+        if((limit===1?0:treePhotos.length)+files.length>limit){status.textContent='这个模板最多添加 '+limit+' 张初始照片。';return;}
+        busy(true);addPhotos.disabled=clearPhotos.disabled=true;
+        const added=[];
+        try{
+            for(const file of files){
+                status.textContent='正在处理照片 '+(added.length+1)+' / '+files.length;
+                added.push(await initialPhoto(file));
+                if(generation!==loadNumber)return;
+            }
+            setPhotos(limit===1?added:[...treePhotos,...added]);
+            personal=true;
+            updatePreview();
+            status.textContent='已添加 '+added.length+' 张初始照片，下载时将一起保存。';
+        }catch(error){
+            if(generation===loadNumber)status.textContent=error.message||'无法读取照片，请换一张试试。';
+        }finally{
+            if(generation===loadNumber){busy(false);addPhotos.disabled=false;clearPhotos.disabled=!treePhotos.length;}
+        }
+        return;
+    }
+    pendingFiles=picker.files;
+    if(!personal){
+        personal=true;
+        updatePreview();
+    }else deliverFiles();
+    picker.value='';
+};
+function setPhotos(photos){
+    treePhotos=photos;
+    count.textContent='已添加 '+photos.length+' 张照片';
+    clearPhotos.disabled=!photos.length;
+}
+clearPhotos.onclick=()=>{setPhotos([]);personal=true;updatePreview();};
+for(const frame of [preview,largeFrame])frame.addEventListener('tree-photos',e=>{
+    if(isTree() && previewConfigs.get(frame)?.template==='tree'){
+        setPhotos(e.detail);
+        if(frame===preview)deliverFiles();
+    }
+});
+function frameHTML(config){
+    const base=new URL(isTree()?'../christmas/':`./templates/${selected.id}/`,location.href).href;
+    let html=sourceHTML;
+    if(isTree() && config.template==='tree'){
+        html=withPhotos(html.replace(/data-demo-photos="[^"]*"/,'data-tree-editor'),treePhotos);
+    }
+    return customizeHTML(html,config,base);
+}
+function resizePreviews(){
+    if(!sharedPreview)fitFrame(preview,$('preview-stage'));
+    if(dialog.open)fitFrame(sharedPreview?preview:largeFrame,$('large-preview-stage'));
+}
+window.addEventListener('resize',resizePreviews);
+const resize=new ResizeObserver(resizePreviews);resize.observe($('preview-stage'));resize.observe($('large-preview-stage'));
+function updatePreview() {
+    if(!selected||!sourceHTML)return;
+    const config=personal?configuration(false):{};
+
+    previewConfigs.set(preview,config);
+    preview.srcdoc=frameHTML(config);
+    fitFrame(preview,$('preview-stage'));
+    $('preview-personal').setAttribute('aria-pressed',String(personal));$('preview-original').setAttribute('aria-pressed',String(!personal));
+}
+function resetForm() {
+    $('tree-frame').value='gold';
+    $('tree-layout').value='random';
+    $('template-title').value=selected.title||selected.name;
+    $('replacement-list').replaceChildren();
+    for(const text of selected.defaultTexts||[])addReplacement(text);
+    const doc=new DOMParser().parseFromString(sourceHTML,'text/html'),walker=doc.createTreeWalker(doc.body,NodeFilter.SHOW_TEXT),texts=new Set();let node;
+    while((node=walker.nextNode())){
+        const text=node.data.trim();
+        if(node.parentElement.closest('script,style,noscript')||text.length<2||text.length>500||!/[\p{L}]/u.test(text))continue;
+        texts.add(text);if(texts.size>=100)break;
+    }
+    $('original-text-list').replaceChildren();
+    for(const text of texts){const button=make('button','',text);button.type='button';button.onclick=()=>addReplacement(text)?.focus();$('original-text-list').append(button);}
+    if(!texts.size)$('original-text-list').append(make('p','field-hint','这套模板主要由动画绘制，可修改网页标题，或手动添加动画里出现的文案。'));
+    personal=true;updatePreview();$('template-status').textContent='已载入原版；修改完成后点击“更新预览”。';
+}
+// Christmas cards open an interactive presentation, not the editor.
+function present(item) {
+    $('finished-preview')?.remove();
+    document.body.classList.toggle('showing-finished',Boolean(item));
+    if(!item)return;
+    const panel=make('section','finished-preview');
+    panel.id='finished-preview';
+    const bar=make('nav','finished-toolbar');
+    const back=make('a','','← 圣诞祝福');
+    back.href='#';
+    const use=make('a','btn primary','试用此模板');
+    use.id='use-template';
+    use.href='#template='+(item.href?'tree':item.id);
+    bar.append(back,make('strong','',item.name),use);
+    const frame=make('iframe');
+    frame.title=item.name+' · 成品预览';
+    frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-modals allow-popups allow-downloads');
+    frame.allow='fullscreen; camera; autoplay';
+    frame.src=item.href ? item.href+'preview.html' : './templates/'+item.id+'/index.html';
+    panel.append(bar,frame);
+    document.body.append(panel);
+    back.focus({preventScroll:true});
+}
+async function route() {
+    if(christmas && /^#(preview|template)=006$/.test(location.hash)){
+        history.replaceState(null,'',location.hash.replace('006','tree'));
+    }
+    const id=new URLSearchParams(location.hash.slice(1)).get('template'),entry=christmas && id==='tree'?nativeTree:manifest.find(t=>t.id===id);
+    const number=++loadNumber;
+    // A history change can occur while the fullscreen dialog owns the live frame.
+    if(dialog.open){
+        suspendedPreview=false;
+        dialog.close();
+        releasePreview();
+    }
+    previewConfigs.delete(preview);
+    preview.removeAttribute('srcdoc');
+    pendingFiles=null;
+    setPhotos([]);
+    addPhotos.disabled=true;
+    for(const frame of [preview,largeFrame]){
+        if(christmas && entry?.id==='011')frame.allow='camera; autoplay; fullscreen';
+        else frame.removeAttribute('allow');
+    }
+    treeStyles.hidden=entry!==nativeTree;
+    titleHint.hidden=entry!==nativeTree;
+    const background=backgrounds.includes(entry?.id);
+    picker.multiple=!background;
+    addPhotos.textContent=background?'＋ 更换背景图':'＋ 添加初始照片';
+    clearPhotos.textContent=background?'恢复背景':'清空照片';
+    photoTools.hidden=!supportsPhotos(entry);
+    photoTools.style.display=supportsPhotos(entry)?'block':'none';
+    downloadButton.textContent=christmas?'下载我的作品 HTML':standardDownload;
+    note.textContent=entry?.h5?'此 H5 模板的部分动画资源需要联网加载，下载后请联网打开。':supportsPhotos(entry)?'初始照片会随 HTML 保存，打开即显示。'+(entry===nativeTree?'':'请从左侧添加，预览内临时选择的文件不会保存。'):standardNote;
+    if(entry?.h5 && supportsPhotos(entry)){
+        note.textContent=(background?'选择一张图片替换原背景。':('最多添加 '+photoLimits[id]+' 张照片，替换示例照片。'))+'图片随 HTML 保存，部分动画资源需联网加载。';
+    }
+    if(christmas){
+        const key=new URLSearchParams(location.hash.slice(1)).get('preview');
+        const item=templates.find(t=>(t.href?'tree':t.id)===key);
+        if(item){
+            selected=null;sourceHTML='';
+            previewConfigs.delete(preview);
+            preview.removeAttribute('srcdoc');
+            $('gallery').hidden=true;$('workspace').hidden=true;
+        }
+        present(item);
+        if(item)return;
+    }
+    if(!entry){selected=null;sourceHTML='';previewConfigs.delete(preview);preview.removeAttribute('srcdoc');$('gallery').hidden=false;$('workspace').hidden=true;return;}
+    if(christmas){
+        $('back-to-gallery').href='#preview='+entry.id;
+        $('back-to-gallery').textContent='← 返回成品';
+    }
+    selected=entry;sourceHTML='';$('gallery').hidden=true;$('workspace').hidden=false;busy(true);
+    $('upstream-template').style.display=isTree()?'none':'';
+    $('workspace-title').textContent=entry.name;$('template-number').textContent=isTree()?"原创 / 照片相册":`${entry.id} / ${entry.category} / 原版模板`;$('upstream-template').href=entry.source || `${upstreamURL}/tree/${entry.commit}/Web/${entry.id}`;$('template-status').textContent='正在载入原版模板…';
+    try{
+        const response=await fetch(isTree()?'../christmas/preview.html':`./templates/${id}/index.html`);if(!response.ok)throw new Error(`模板加载失败（${response.status}），请重试。`);
+        const html=await response.text();if(number!==loadNumber)return;
+        sourceHTML=html;addPhotos.disabled=false;resetForm();$('workspace-title').focus({preventScroll:true});window.scrollTo(0,0);
+    }catch(error){if(number===loadNumber)$('template-status').textContent=error.message;}finally{if(number===loadNumber)busy(!sourceHTML);}
+}
+$('template-form').onsubmit=event=>{event.preventDefault();try{configuration();personal=true;updatePreview();$('template-status').textContent='预览已更新，下载会保存当前设置。';}catch(error){$('template-status').textContent=error.message;}};
+$('reset-template').onclick=resetForm;
+for(const [id,value] of [['preview-personal',true],['preview-original',false]])$(id).onclick=()=>{try{personal=value;updatePreview();}catch(error){$('template-status').textContent=error.message;}};
+let sharedPreview=false, suspendedPreview=false;
+$('open-template-preview').onclick=()=>{
+    if(!sourceHTML)return;
+    try{
+        const config=personal?configuration(false):{};
+        const stage=$('large-preview-stage');
+        const single=christmas;
+        sharedPreview=single && typeof stage.moveBefore==='function';
+        suspendedPreview=single && !sharedPreview;
+        if(sharedPreview){
+            // Preserve the live audio, camera and user-selected photos.
+            largeFrame.hidden=true;
+            stage.moveBefore(preview,null);
+        }else{
+            if(suspendedPreview)preview.removeAttribute('srcdoc');
+            previewConfigs.set(largeFrame,config);
+            largeFrame.srcdoc=frameHTML(config);
+        }
+        $('large-preview-title').textContent=`${selected.name} · ${personal?'我的版本':'原版'}`;
+        dialog.classList.toggle('tree-full-preview',christmas);
+        dialog.dataset.template=selected.id;
+        dialog.showModal();
+        fitFrame(sharedPreview?preview:largeFrame,stage);
+    }catch(error){$('template-status').textContent=error.message;}
+};
+$('close-template-preview').onclick=()=>dialog.close();
+dialog.addEventListener('close',()=>{if(!dialog.open)releasePreview();});
+function releasePreview(){
+    if(sharedPreview){
+        $('preview-stage').moveBefore(preview,null);
+        largeFrame.hidden=false;
+        sharedPreview=false;
+        fitFrame(preview,$('preview-stage'));
+    }else{
+        previewConfigs.delete(largeFrame);
+        largeFrame.removeAttribute('srcdoc');
+        if(suspendedPreview)updatePreview();
+        suspendedPreview=false;
+    }
+}
+$('download-template').onclick=async()=>{
+    if(!selected || !sourceHTML)return;
+    const generation=loadNumber;
+    let url;
+    try{
+        const config=configuration(),entry=selected;busy(true);$('template-status').textContent='正在打包作品，首次下载需要读取原版素材…';
+        const tree=entry===nativeTree,photos=treePhotos;
+        const resource=christmas?'standalone.html':'template.zip';
+        const response=await fetch(tree?'../christmas/standalone.html':`./templates/${entry.id}/${resource}`);if(!response.ok)throw new Error(`素材下载失败（${response.status}），请稍后重试。`);
+        if(christmas){
+            const source=await response.text();
+            if(generation!==loadNumber)return;
+            if(!tree){
+                if(!source.includes(entry.h5?'data-xmas-h5':'data-xmas-offline'))throw new Error('离线模板不完整，请刷新后重试。');
+                saveHTML(customizeHTML(source,config),'圣诞树-'+entry.id+'-'+config.title.slice(0,80)+'.html');
+                $('template-status').textContent='已导出单个 HTML 文件。'+(config.initialPhotos?'包含 '+photos.length+' 张初始照片。':'');
+                return;
+            }
+            if(!source.includes('data-offline-app') || !source.includes('id="blessing-data"'))throw new Error('离线模板不完整，请刷新后重试。');
+            const html=customizeHTML(withPhotos(source,photos),config);
+            saveHTML(html,'圣诞树-'+config.title.slice(0,80)+'.html');
+            $('template-status').textContent='已导出 HTML，包含 '+photos.length+' 张照片。';
+            return;
+        }
+        const zip=await response.arrayBuffer();
+        if(generation!==loadNumber)return;
+        const files=unzipSync(new Uint8Array(zip));
+        for(const [name,data] of Object.entries(files))if(/\.html?$/i.test(name))files[name]=strToU8(customizeHTML(strFromU8(data),config));
+        files['MY-GREETING.json']=strToU8(JSON.stringify(config,null,2));
+        const archive=zipSync(files,{level:6});url=URL.createObjectURL(new Blob([archive],{type:'application/zip'}));
+        const a=make('a');a.href=url;a.download=`表白-${entry.id}-${config.title}`.replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').slice(0,100)+'.zip';document.body.append(a);a.click();a.remove();
+        $('template-status').textContent='作品已交给浏览器下载。解压后打开 index.html，修改的文案已保存。';
+    }catch(error){if(generation===loadNumber)$('template-status').textContent=error.message;}finally{if(generation===loadNumber)busy(false);if(url)setTimeout(()=>URL.revokeObjectURL(url),60000);}
+};
+window.addEventListener('hashchange',route);
+async function initialize() {
+    try{const response=await fetch('./templates.json');if(!response.ok)throw new Error('模板目录加载失败，请刷新页面。');manifest=await response.json();await route();}catch(error){$('template-count').textContent=error.message;}
+}
+initialize();
+

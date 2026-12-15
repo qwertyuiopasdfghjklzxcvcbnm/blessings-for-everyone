@@ -1,0 +1,23 @@
+/* Scoped styling for the migrated album; no shared template styles are changed. */
+.album-copy{position:absolute;z-index:2;left:22px;right:126px;top:max(22px,env(safe-area-inset-top));pointer-events:none;text-shadow:0 2px 20px #000}
+.album-caption{margin:0 0 8px;color:#c6a66e;font-size:10px;letter-spacing:2.2px}
+#album-heading{font-size:clamp(20px,4.8vw,30px);font-weight:600;line-height:1.35;letter-spacing:1px;margin:0;color:#fff2d4;overflow-wrap:anywhere}
+.album-bottom-copy{position:absolute;left:24px;right:24px;bottom:90px;z-index:2;text-align:center;pointer-events:none;text-shadow:0 2px 18px #000}
+#album-blessing{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.7;margin:0 auto 10px;max-height:16vh;overflow-y:auto;pointer-events:auto}
+#album-touch-hint{font-size:11px;line-height:1.6;color:#b5b7b9;margin:0}
+.album-photos-control{width:auto;padding:0 19px;border:1px solid #f6ca823b;border-radius:24px;font-size:13px;background:#101721e8}
+#studio-button,#studio{display:none!important}
+.stage-toast{top:105px;max-width:90vw}
+.prints{position:fixed;z-index:9;inset:108px 12px 156px;padding:14px;border-radius:20px;background:#101721f5;box-shadow:0 15px 60px #000b;border:1px solid #f6ca823b;overflow-y:auto;align-content:start;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;overscroll-behavior:contain}
+.prints .print{display:block;min-width:0;border-radius:10px;overflow:hidden;background:#080d16}
+.prints .print img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;display:block}
+body[data-static-album] .prints{inset:110px 12px 125px}
+body[data-static-album] .album-bottom-copy{bottom:35px}
+.viewer[open]{z-index:30}
+@media(max-width:350px){.album-copy{left:14px;right:112px}#album-heading{font-size:18px}.controls{gap:6px}.album-bottom-copy{left:16px;right:16px}}
+
+#gesture-button { width:auto; padding:0 12px; gap:6px; border-radius:24px; display:flex; align-items:center; justify-content:center; }
+#gesture-button[hidden] { display:none }
+#gesture-button::before { content:'开启相机'; font-size:13px; white-space:nowrap }
+#gesture-button[aria-pressed=true]::before { content:'关闭相机' }
+#gesture-button[data-state=busy]::before { content:'取消开启' }

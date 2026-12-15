@@ -84,7 +84,7 @@ try {
         assert.equal(await offline.page.locator(selector).count(), 0, 'Gift must not contain editor UI: ' + selector);
     }
     assert.equal((await offline.page.locator('body').innerText()).includes('专属'), false);
-    assert.equal(await offline.page.locator('#touch-controls').isVisible(), false);
+    assert.equal(await offline.page.locator('#touch-controls').isVisible(), true);
     assert.match(await offline.page.locator('#btn-upload').innerText(), /上传照片.*批量/);
     await offline.page.screenshot({ path: resolve(out, 'christmas-gift-desktop.png') });
     // Keep the original template's upload interaction, without reintroducing an editor.
@@ -158,7 +158,7 @@ try {
         await t.page.goto(origin + '/');
         await t.page.waitForTimeout(900);
         assert.equal((await t.page.locator('h1').innerText()).replace(/\s/g,''), '愿天下有情人终成眷属');
-        assert.equal(await t.page.locator('.greeting-card').count(), 2);
+        assert.equal(await t.page.locator('.greeting-card').count(), 3);
         assert.equal(await t.page.locator('.tree-visual img').evaluate(image => image.complete && image.naturalWidth > 0), true);
         assert(await t.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         await t.page.screenshot({ path: resolve(out, `home-${width}.png`), fullPage:true });
@@ -167,7 +167,7 @@ try {
         if (width === 390) await t.page.screenshot({ path: resolve(out, 'popup-mobile.png'), fullPage:true });
         verified(t); await t.context.close();
     }
-    results.push({ test:'Homepage: exact requested title; both navigation routes; real tree preview; no overflow at 1440/1024/768/390/320; mobile popup editor', pass:true });
+    results.push({ test:'Homepage: exact requested title; three navigation entries; real tree preview; no overflow at 1440/1024/768/390/320; mobile popup editor', pass:true });
     await copyFile(resolve(out, 'home-1440.png'), resolve(root, 'docs/home.png'));
     console.log(JSON.stringify(results, null, 2));
 } catch (error) {

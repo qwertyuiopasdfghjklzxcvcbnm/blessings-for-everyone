@@ -11,3 +11,5 @@ src/christmas/embedded-assets.js
 *.log
 *.zip
 .DS_Store
+
+/vendor/xmas/

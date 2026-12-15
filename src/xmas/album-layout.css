@@ -1,0 +1,9 @@
+html { overflow:hidden; }
+body { position:relative; }
+#gallery-center-text { font-size:min(160px,10vw); }
+@media (max-width:500px){
+    #music-player { left:12px; bottom:max(14px,env(safe-area-inset-bottom)); width:calc(100% - 24px); padding:12px; }
+    .album-cover { width:54px; height:54px; }
+    .player-content { min-width:0; margin-left:12px; }
+}
+@media (max-width:360px){ .album-cover { display:none; } .player-content { margin-left:0; } }

@@ -14,23 +14,31 @@ import { applyMode } from './photo-state.js';
 const App = () => {
     const [photos, setPhotos] = useState([]);
     const latestPhotos = useRef([]);
+    const [ready,setReady] = useState(false);
     const busy = useRef(false);
     useEffect(() => {
         let disposed = false;
         const config = readConfig();
-        Promise.all(config.photos.map(createTextureFromBase64)).then(textures => {
+        const demo = document.body.dataset.demoPhotos;
+        const sources = demo ? demo.split(',') : config.photos;
+        Promise.all(sources.map(createTextureFromBase64)).then(textures => {
             if (disposed) textures.forEach(texture => texture.dispose());
-            else setPhotos(textures);
+            else { setPhotos(textures); setReady(true); }
         }).catch(error => { document.getElementById('upload-status').textContent = error.message; });
         return () => { disposed = true; };
     }, []);
     useEffect(() => {
         latestPhotos.current = photos;
+        if (ready && document.body.hasAttribute('data-tree-editor')) {
+            window.frameElement?.dispatchEvent(new CustomEvent('tree-photos', {
+                detail: photos.map(texture => texture.userData.dataURL)
+            }));
+        }
         const count = document.getElementById('photo-count');
         if (count) count.textContent = `已添加 ${photos.length} 张照片`;
         const clear = document.getElementById('btn-clear');
         if (clear) clear.disabled = photos.length === 0;
-    }, [photos]);
+    }, [photos,ready]);
     useEffect(() => {
         const input = document.getElementById('file-input');
         const upload = document.getElementById('btn-upload');

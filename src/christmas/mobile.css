@@ -43,3 +43,16 @@ button { font: inherit; touch-action: manipulation; }
     .control-notice { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
+
+.control-buttons button[aria-expanded=true], #view-options button:is(:hover,:focus-visible) { background:#65532d; border-color:#c3a35b; }
+#view-options:not([hidden]) {
+    position:absolute; bottom:calc(100% + 8px); left:50%; transform:translateX(-50%);
+    display:flex; flex-wrap:wrap; justify-content:center; gap:4px;
+    width:min(248px,calc(100vw - 40px)); padding:6px; border-radius:22px;
+    background:rgba(26,29,24,.96); border:1px solid #766344;
+}
+#view-options button { min-width:74px; padding:8px; }
+@media(max-width:430px){
+    .control-buttons > button, .control-buttons button[aria-expanded] { min-width:0; padding:8px clamp(5px,2vw,10px); }
+    .control-buttons button[aria-expanded] { min-width:44px; }
+}

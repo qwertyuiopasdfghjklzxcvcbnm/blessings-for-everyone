@@ -9,7 +9,7 @@ jobs:
   verify:
     # Keep the OS compatible with the deliberately pinned Playwright version.
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,9 +18,12 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
+      - run: npm run restore:xmas
       - run: npm run build
+      - run: npm run test:navigation
       - run: node tests/popup.mjs
       - run: node tests/photos.mjs
+      - run: npm run test:love
       - run: npm test
       - uses: actions/upload-artifact@v4
         if: always()

@@ -6,6 +6,7 @@ import { dirname, resolve } from 'node:path';
 import { build } from 'esbuild';
 import { greetings } from '../src/catalog.js';
 import { safeJSON } from '../src/shared/download.js';
+import { buildLove } from './build-love.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const at = path => resolve(root, path);
@@ -16,6 +17,7 @@ await mkdir(at('dist/popup'), { recursive: true });
 await mkdir(at('dist/assets/previews'), { recursive: true });
 await mkdir(at('verification'), { recursive: true });
 let notices = await readFile(at('LICENSE'), 'utf8') + '\n\n' + await readFile(at('THIRD_PARTY_NOTICES.md'), 'utf8') + '\n\n' + await readFile(at('assets/LICENSE-mediapipe.txt'), 'utf8');
+notices += '\n\nAwesome-Love-Code\n' + await readFile(at('vendor/awesome-love-code/LICENSE'),'utf8');
 for (const name of ['react', 'react-dom', 'three', '@react-three/fiber', '@react-three/drei', '@react-three/postprocessing', 'postprocessing', 'fflate']) {
     const folder = at('node_modules/' + name);
     for (const filename of (await readdir(folder)).filter(name => /^licen[cs]e(?:\.|$)/i.test(name))) notices += `\n\n${name}\n` + await readFile(resolve(folder, filename), 'utf8');
@@ -46,6 +48,8 @@ const webRuntime = { name: 'site-local-models', setup(build) {
 const entryPoints = [at('src/christmas/app.jsx')];
 const offline = await build({ ...baseBuild, entryPoints, define: { ...baseBuild.define, __CHRISTMAS_GIFT__: 'true' } });
 const online = await build({ ...baseBuild, entryPoints, define: { ...baseBuild.define, __CHRISTMAS_GIFT__: 'false' }, plugins: [webRuntime] });
+// Preview uses the downloaded gift's component tree, camera and UI with web assets.
+const presentation = await build({ ...baseBuild, entryPoints, define: { ...baseBuild.define, __CHRISTMAS_GIFT__: 'true' }, plugins: [webRuntime] });
 let template = await readFile(at('src/christmas/template.html'), 'utf8');
 const readStyles = await readFile(at('src/christmas/mobile.css'), 'utf8') + '\n' + await readFile(at('src/christmas/additions.css'), 'utf8');
 template = template.replace('/*MOBILE_STYLES*/', () => (''));
@@ -64,7 +68,8 @@ function htmlWith(bundle, gift = false) {
             • <span class="highlight">✊ 握拳</span> : 聚合圣诞树<br/>
             • <span class="highlight">🖐 张开</span> : 星云散开 (自动旋转)<br/>
             • <span class="highlight">👌 捏合</span> : 暂停并查看照片<br/>
-            • <span class="highlight">👋 挥动</span> : 惯性加速
+            • <span class="highlight">👋 挥动</span> : 惯性加速<br/>
+            • 也可使用下方按钮 / 拖动旋转
         </div>
         <button id="btn-upload" class="upload-btn" type="button">📷 上传照片 (批量)</button>
         <div id="upload-status" role="status"></div>
@@ -83,6 +88,13 @@ function htmlWith(bundle, gift = false) {
 const offlineCode = offline.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 await writeFile(at('dist/christmas/standalone.html'), htmlWith(`<script data-offline-app>${offlineCode}</script>`, true));
 await writeFile(at('dist/christmas/app.js'), online.outputFiles[0].text);
+await writeFile(at('dist/christmas/preview.js'), presentation.outputFiles[0].text);
+const demoFiles = ['tree-preview.jpg','tree-preview-1.png','tree-preview-2.jpg','tree-preview-3.jpg','tree-preview-1.png'];
+const available = await readdir(at('dist/christmas/assets'));
+const demoPhotos = demoFiles.filter(name=>available.includes(name)).map(name=>'./assets/'+name);
+const previewHTML = htmlWith('<script src="./preview.js" defer></script>', true)
+    .replace('<body data-page="christmas-gift">', '<body data-page="christmas-gift" data-demo-photos="'+demoPhotos.join(',')+'">');
+await writeFile(at('dist/christmas/preview.html'), previewHTML);
 await writeFile(at('dist/christmas/index.html'), htmlWith('<script src="./app.js" defer></script>'));
 
 const textImports = { name: 'standalone-runtime-text', setup(build) {
@@ -97,9 +109,16 @@ await copyFile(at('src/shared/site.css'), at('dist/assets/site.css'));
 await copyFile(at('src/home/home.js'), at('dist/assets/home.js'));
 await copyFile(at('assets/favicon.svg'), at('dist/assets/favicon.svg'));
 await cp(at('assets/previews'), at('dist/assets/previews'), { recursive: true });
+await buildLove(root);
+const { buildXmas } = await import('./build-xmas.mjs');
+await buildXmas(root);
+const love = await build({ ...baseBuild, entryPoints:[at('src/love/editor.js')] });
+await writeFile(at('dist/love/love.js'),love.outputFiles[0].text);
+await copyFile(at('src/love/index.html'),at('dist/love/index.html'));
+await copyFile(at('src/love/love.css'),at('dist/love/love.css'));
 const escape = text => String(text).replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char]));
-const cards = greetings.map(item => `<a class="greeting-card card" href="${escape(item.path)}"><span class="greeting-number">${escape(item.number)}</span><div><span class="greeting-title">${escape(item.name)}</span><p>${escape(item.description)}</p></div><span class="greeting-arrow" aria-hidden="true">↗</span></a>`).join('\n');
-const home = (await readFile(at('src/home/index.html'), 'utf8')).replace('<!--GREETING_LINKS-->', () => cards).replace('<!--GREETING_COUNT-->', () => String(greetings.length));
+const cards = greetings.map(item => `<a class="greeting-card card" href="${escape(item.path)}"><div class="cover ${item.id==="christmas"?"tree":escape(item.id)}-visual"><img src="./assets/previews/${escape(item.id)}.svg" width="720" height="440" alt=""></div><span class="greeting-number">${escape(item.number)}</span><div><span class="greeting-title">${escape(item.name)}</span><p>${escape(item.description)}</p></div><span class="greeting-arrow" aria-hidden="true">→</span></a>`).join('\n');
+const home = (await readFile(at('src/home/index.html'), 'utf8')).replace('<!--GREETING_LINKS-->', () => cards).replaceAll('<!--GREETING_COUNT-->', String(greetings.length));
 await writeFile(at('dist/index.html'), home);
 await writeFile(at('verification/asset-manifest.json'), JSON.stringify(manifest, null, 2));
 console.log(`Built ${greetings.length} greeting pages. Website JS ${(online.outputFiles[0].text.length / 1024 / 1024).toFixed(2)} MiB; standalone ${(offlineCode.length / 1024 / 1024).toFixed(2)} MiB.`);

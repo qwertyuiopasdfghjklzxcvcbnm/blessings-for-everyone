@@ -4,3 +4,6 @@
 *.hdr binary
 *.task binary
 *.wasm binary
+# Upstream integrity manifests describe original bytes, including CRLF files.
+vendor/awesome-love-code/** -text
+assets/love-deps/** -text

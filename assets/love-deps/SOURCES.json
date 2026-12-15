@@ -1,0 +1,173 @@
+[
+  {
+    "file": "jquery-1.8.3.min.js",
+    "url": "https://cdnjs.cloudflare.com/ajax/libs/jquery/1.8.3/jquery.min.js",
+    "bytes": 93636,
+    "sha256": "61c6caebd23921741fb5ffe6603f16634fca9840c2bf56ac8201e9264d6daccf"
+  },
+  {
+    "file": "jquery-3.5.0.min.js",
+    "url": "https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.0/jquery.min.js",
+    "bytes": 89493,
+    "sha256": "c4dccdd9ae25b64078e0c73f273de94f8894d5c99e4741645ece29aeefc9c5a4"
+  },
+  {
+    "file": "jquery-3.5.1.min.js",
+    "url": "https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js",
+    "bytes": 89476,
+    "sha256": "f7f6a5894f1d19ddad6fa392b2ece2c5e578cbf7da4ea805b6885eb6985b6e3d"
+  },
+  {
+    "file": "wow-1.1.2.min.js",
+    "url": "https://cdnjs.cloudflare.com/ajax/libs/wow/1.1.2/wow.min.js",
+    "bytes": 8182,
+    "sha256": "cfa1739ee346d63a3d3cfdff8c18cbe8fdedbcb32d4b0895028c193ce828e7a5"
+  },
+  {
+    "file": "zepto-1.2.0.min.js",
+    "url": "https://cdnjs.cloudflare.com/ajax/libs/zepto/1.2.0/zepto.min.js",
+    "bytes": 26386,
+    "sha256": "beb9f5e32ed61fbce010497242a9b6b8219242b5ffc636038e7891510c773725"
+  },
+  {
+    "file": "vue-2.2.6.min.js",
+    "url": "https://cdnjs.cloudflare.com/ajax/libs/vue/2.2.6/vue.min.js",
+    "bytes": 76666,
+    "sha256": "7166598e78fdf6bca707e6fc15a346522bf17359094916bc64cfc4efb703ab42"
+  },
+  {
+    "file": "jquery.countdown-2.2.0.min.js",
+    "url": "https://cdnjs.cloudflare.com/ajax/libs/jquery.countdown/2.2.0/jquery.countdown.min.js",
+    "bytes": 5339,
+    "sha256": "2249399b2268c260d0698542503d16afebc80e437c846239f12196744ebbd40f"
+  },
+  {
+    "file": "mouse_slide.js",
+    "url": "https://cdn.jsdelivr.net/gh/zyoushuo/Blog/hexo/js/mouse_slide.js",
+    "bytes": 3579,
+    "sha256": "93a56f0ce6a30d120b02140f555607e1e996110f088f8ac065f56332343d011f"
+  },
+  {
+    "file": "clicklove.js",
+    "url": "https://cdn.jsdelivr.net/gh/zyoushuo/Blog/hexo/js/clicklove.js",
+    "bytes": 1562,
+    "sha256": "10bf426dfd98649af766d5cb999706edc52fd939bdb083447b9474a0ab899f97"
+  },
+  {
+    "file": "heart_2.obj",
+    "url": "https://assets.codepen.io/127738/heart_2.obj",
+    "bytes": 796932,
+    "sha256": "d86f1b887a0ed5baf08c04c8187d98f973e642ea04c6622a73971dd904fe3e89"
+  },
+  {
+    "file": "17-avatar.jpg",
+    "url": "https://i.loli.net/2021/06/08/CfvzqNFHag8G3bi.jpg",
+    "bytes": 26419,
+    "sha256": "64e9a47dbdbab3763b53519c9cd28ffc86b029e66c43e68ede7bc16e409603b7"
+  },
+  {
+    "file": "17-cover.jpg",
+    "url": "https://raw.githubusercontent.com/sun0225SUN/photos/master/img/20210628215046.jpg",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "file": "25-avatar-a.jpg",
+    "url": "https://q1.qlogo.cn/g?b=qq&nk=304915556&s=640",
+    "error": "<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)>"
+  },
+  {
+    "file": "25-avatar-b.jpg",
+    "url": "https://q1.qlogo.cn/g?b=qq&nk=1656071287&s=640",
+    "error": "<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)>"
+  },
+  {
+    "file": "NYE/spark1.png",
+    "url": "https://cantelope.org/NYE/spark1.png",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "file": "NYE/spark2.png",
+    "url": "https://cantelope.org/NYE/spark2.png",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "file": "NYE/spark3.png",
+    "url": "https://cantelope.org/NYE/spark3.png",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "file": "NYE/spark4.png",
+    "url": "https://cantelope.org/NYE/spark4.png",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "file": "NYE/spark5.png",
+    "url": "https://cantelope.org/NYE/spark5.png",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "file": "NYE/spark6.png",
+    "url": "https://cantelope.org/NYE/spark6.png",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "file": "NYE/spark7.png",
+    "url": "https://cantelope.org/NYE/spark7.png",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "file": "NYE/spark8.png",
+    "url": "https://cantelope.org/NYE/spark8.png",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "file": "NYE/spark9.png",
+    "url": "https://cantelope.org/NYE/spark9.png",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "file": "NYE/spark10.png",
+    "url": "https://cantelope.org/NYE/spark10.png",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "file": "NYE/pow1.ogg",
+    "url": "https://cantelope.org/NYE/pow1.ogg",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "file": "NYE/pow2.ogg",
+    "url": "https://cantelope.org/NYE/pow2.ogg",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "file": "NYE/pow3.ogg",
+    "url": "https://cantelope.org/NYE/pow3.ogg",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "file": "NYE/pow4.ogg",
+    "url": "https://cantelope.org/NYE/pow4.ogg",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "file": "17-cover.jpg",
+    "url": "https://cdn.jsdelivr.net/gh/sun0225SUN/photos/img/20210628215046.jpg",
+    "error": "curl: (22) The requested URL returned error: 404",
+    "retry": "curl, up to 3 attempts"
+  },
+  {
+    "file": "25-avatar-a.jpg",
+    "url": "https://q1.qlogo.cn/g?b=qq&nk=304915556&s=640",
+    "bytes": 41652,
+    "sha256": "d1bf3ef9583fce886fea93c6be0158c88ee3c18500c771e32021bbefbe36184e",
+    "retry": "curl, up to 3 attempts"
+  },
+  {
+    "file": "25-avatar-b.jpg",
+    "url": "https://q1.qlogo.cn/g?b=qq&nk=1656071287&s=640",
+    "bytes": 44421,
+    "sha256": "5c819ab579d6b2d6cb012d9a4d1a381f348ee44b843d3b645c84cf8fcd0b8aa0",
+    "retry": "curl, up to 3 attempts"
+  }
+]

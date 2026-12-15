@@ -1,0 +1,58 @@
+import {chromium} from 'playwright';
+import {readFile, mkdir,copyFile} from 'node:fs/promises';
+import {createSiteServer} from '../scripts/serve.mjs';
+import {resolve} from 'node:path';
+import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
+const server=createSiteServer(resolve('dist'));
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const origin='http://127.0.0.1:'+server.address().port;
+const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||(process.platform==='win32'?resolve(process.env.LOCALAPPDATA,'ms-playwright/chromium-1248/chrome-win64/chrome.exe'):undefined),args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+try {
+ const p=await browser.newPage({viewport:{width:1440,height:950}});
+ p.on('pageerror',e=>console.log(e.message));
+ await p.goto(origin+'/xmas/#template=tree');
+ const f=p.frameLocator('#template-preview');
+ const ready=async n=>p.waitForFunction(count=>{
+    const d=document.getElementById('template-preview').contentWindow.christmasDiagnostics?.();
+    return d?.frames>1 && d.photoCount===count;
+ },n,{timeout:60000});
+ await ready(0);
+ const [picker]=await Promise.all([p.waitForEvent('filechooser'),p.click('#add-initial-photos')]);
+ assert(picker.isMultiple());
+ await picker.setFiles('assets/previews/tree.png');
+ await ready(1);
+ assert.equal(await p.locator('[data-template="006"]').count(),0);
+ assert.equal(await p.locator('#tree-frame').inputValue(),'gold');
+ assert.equal(await p.locator('#tree-layout').inputValue(),'random');
+ await p.selectOption('#tree-frame','instant');
+ await p.selectOption('#tree-layout','spiral');
+ await p.waitForFunction(()=>document.querySelector('#template-preview').contentWindow.__loveTemplateConfig?.photoLayout==='spiral');
+ await ready(1);
+ await p.locator('#template-title').fill('冬日');
+ const heading=f.locator('#ui-panel h1');
+ assert.equal(await heading.innerText(),'冬日');
+ await p.locator('.replace-to').first().fill('MERRY CHRIS 涂成涛');
+ assert.equal(await heading.innerText(),'MERRY CHRIS 涂成涛');
+ await p.locator('#apply-template').click();
+ await f.locator('title').first().waitFor({state:'attached'});
+ await p.waitForFunction(()=>document.querySelector('#template-preview').contentDocument.title==='冬日');
+ await ready(1);
+ assert.equal(await heading.innerText(),'MERRY CHRIS 涂成涛');
+ console.log('edited',await p.locator('#workspace-title').innerText());
+ const [download]=await Promise.all([p.waitForEvent('download',{timeout:60000}),p.locator('#download-template').click()]);
+ assert.equal(download.suggestedFilename(),'圣诞树-冬日.html');
+ const file=resolve('verification/tree-editor.html');
+ await download.saveAs(file);
+ const html=await readFile(file,'utf8');
+ assert.equal(JSON.parse(html.match(/<script id="blessing-data"[^>]*>(.*?)<\/script>/)[1]).photos.length,1);
+
+ assert(!html.includes('tree-preview-1.png'));
+ await p.context().setOffline(true);
+ await p.goto(pathToFileURL(file).href);
+ await p.waitForFunction(()=>window.christmasDiagnostics?.().frames>1 && christmasDiagnostics().photoCount===1,null,{timeout:60000});
+ assert.equal(await p.title(),'冬日');
+ assert.deepEqual(await p.evaluate(()=>[window.__loveTemplateConfig.photoFrame,window.__loveTemplateConfig.photoLayout]),['instant','spiral']);
+ assert.equal(await p.locator('#ui-panel h1').innerText(),'MERRY CHRIS 涂成涛');
+ console.log('OFFLINE HTML PASS',await p.title(),await p.evaluate(()=>christmasDiagnostics().photoCount));
+}finally{await browser.close();server.close()}

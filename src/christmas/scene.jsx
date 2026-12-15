@@ -51,16 +51,32 @@ import { applyMode } from './photo-state.js';
             return null;
         };
 
+        // Crop the thumbnail UVs, never the texture shared with the full-size viewer.
+        function SquarePrint({photo}) {
+            const geometry=useMemo(()=>{
+                const plane=new THREE.PlaneGeometry(6,6);
+                const uv=plane.attributes.uv;
+                for(let i=0;i<uv.count;i++){
+                    uv.setXY(i,.5+(uv.getX(i)-.5)*photo.height/6,.5+(uv.getY(i)-.5)*photo.width/6);
+                }
+                return plane;
+            },[photo.width,photo.height]);
+            return <mesh geometry={geometry}><meshBasicMaterial map={photo.texture} side={THREE.DoubleSide} toneMapped={false}/></mesh>;
+        }
+
         const PhotoParticles = ({ photos, groupParent }) => {
             const groupRef = useRef();
             const camera = useThree(state => state.camera);
+            const instant=window.__loveTemplateConfig?.photoFrame==='instant';
+            const spiral=window.__loveTemplateConfig?.photoLayout==='spiral';
             const particles = useMemo(() => {
                 const treeHeight = 110, maxRadius = 45, orbitRadius = 80;
                 return photos.map((texture, i) => {
-                    const h = Math.random() * treeHeight - treeHeight/2;
+                    const progress=(i+.5)/photos.length;
+                    const h = (spiral ? .42-.84*progress : Math.random()-.5)*treeHeight;
                     const normH = (h + treeHeight/2) / treeHeight;
                     const r = maxRadius * (1 - normH) + 2;
-                    const thetaTree = Math.random() * Math.PI * 2;
+                    const thetaTree = spiral ? (i-(photos.length-1)/2)*Math.PI*2/Math.max(4,photos.length/3.5) : Math.random()*Math.PI*2;
                     const treePos = new THREE.Vector3(r * Math.cos(thetaTree), h, r * Math.sin(thetaTree));
                     const thetaOrbit = (i / photos.length) * Math.PI * 2;
                     const scatterPos = new THREE.Vector3(orbitRadius * Math.cos(thetaOrbit), 0, orbitRadius * Math.sin(thetaOrbit));
@@ -69,7 +85,7 @@ import { applyMode } from './photo-state.js';
                     let width = aspect >= 1 ? maxDim : maxDim * aspect, height = aspect >= 1 ? maxDim / aspect : maxDim;
                     return { id: i, texture, width, height, treePos, scatterPos, orbitRotation: new THREE.Euler(0, -thetaOrbit + Math.PI/2, 0), currentPos: treePos.clone() };
                 });
-            }, [photos]);
+            }, [photos,spiral]);
             useEffect(() => { globalState.photoMeshesRef = groupRef.current ? groupRef.current.children : []; }, [photos]);
             useFrame(() => {
                 if (!groupRef.current || !groupParent.current) return;
@@ -100,6 +116,13 @@ import { applyMode } from './photo-state.js';
                 <group ref={groupRef}>
                     {particles.map((p, i) => (
                         <group key={p.texture.uuid} onClick={event => { event.stopPropagation(); applyMode('ZOOM', i); }} onDoubleClick={event => { event.stopPropagation(); applyMode('ZOOM', i, { enlarged: true }); }}>
+                            {instant ? <>
+                                <mesh position={[0,-.48,-.18]}>
+                                    <boxGeometry args={[6.8,7.76,.2]} />
+                                    <meshBasicMaterial color="#fffaf0" toneMapped={false} />
+                                </mesh>
+                                <SquarePrint photo={p} />
+                            </> : <>
                             <mesh position={[0, 0, -0.3]}>
                                 <boxGeometry args={[p.width + 0.5, p.height + 0.5, 0.2]} />
                                 <meshPhysicalMaterial color="#ffd700" metalness={1} roughness={0.3} />
@@ -108,6 +131,7 @@ import { applyMode } from './photo-state.js';
                                 <planeGeometry args={[p.width, p.height]} />
                                 <meshBasicMaterial map={p.texture} side={THREE.DoubleSide} toneMapped={false} />
                             </mesh>
+                            </>}
                         </group>
                     ))}
                 </group>
@@ -173,6 +197,10 @@ import { applyMode } from './photo-state.js';
                 } else {
                     globalState.rotationVelocity.x = THREE.MathUtils.lerp(globalState.rotationVelocity.x, 0, 0.05);
                     globalState.rotationVelocity.y = THREE.MathUtils.lerp(globalState.rotationVelocity.y, 0.002, 0.02);
+                }
+                if(globalState.resetView){
+                    groupRef.current.rotation.set(0,0,0);
+                    globalState.resetView=false;
                 }
                 groupRef.current.rotation.x += globalState.rotationVelocity.x;
                 groupRef.current.rotation.y += globalState.rotationVelocity.y;
