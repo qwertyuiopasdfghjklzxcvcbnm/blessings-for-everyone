@@ -117,7 +117,7 @@ await writeFile(at('dist/love/love.js'),love.outputFiles[0].text);
 await copyFile(at('src/love/index.html'),at('dist/love/index.html'));
 await copyFile(at('src/love/love.css'),at('dist/love/love.css'));
 const escape = text => String(text).replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char]));
-const cards = greetings.map(item => `<a class="greeting-card card" href="${escape(item.path)}"><div class="cover ${item.id==="christmas"?"tree":escape(item.id)}-visual"><img src="./assets/previews/${escape(item.id)}.svg" width="720" height="440" alt=""></div><span class="greeting-number">${escape(item.number)}</span><div><span class="greeting-title">${escape(item.name)}</span><p>${escape(item.description)}</p></div><span class="greeting-arrow" aria-hidden="true">→</span></a>`).join('\n');
+const cards = greetings.map(item => `<a class="greeting-card card" href="${escape(item.path)}"><div class="cover ${item.id==="christmas"?"tree":escape(item.id)}-visual"><img src="./assets/previews/${escape(item.id)}.svg" width="720" height="440" alt=""></div><span class="greeting-number">${escape(item.number)}</span><div><span class="greeting-title">${escape(item.name)}</span><p>${escape(item.description)}${item.note ? `<span class="greeting-card-note">${escape(item.note)}</span>` : ''}</p></div><span class="greeting-arrow" aria-hidden="true">→</span></a>`).join('\n');
 const home = (await readFile(at('src/home/index.html'), 'utf8')).replace('<!--GREETING_LINKS-->', () => cards).replaceAll('<!--GREETING_COUNT-->', String(greetings.length));
 await writeFile(at('dist/index.html'), home);
 await writeFile(at('verification/asset-manifest.json'), JSON.stringify(manifest, null, 2));
