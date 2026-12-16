@@ -147,13 +147,13 @@ export function letter(mount){
         左转:()=>state.rot-=.45,右转:()=>state.rot+=.45,读情书:()=>openLetter(),
         放大:()=>G.zoomTarget=Math.min(4.2,G.zoomTarget*1.2),
         缩小:()=>G.zoomTarget=Math.max(.35,G.zoomTarget/1.2),
-        复位:()=>{G.zoomTarget=1;state.pitch=state.rot=0},
+        复位:()=>{G.zoomTarget=1;state.dragTilt=state.pitch=state.rot=0},
         仰视:()=>state.pitch=Math.min(.55,state.pitch+.15),
         俯视:()=>state.pitch=Math.max(-.55,state.pitch-.15)
     });
     const row=document.querySelector('.ctl');
     const pad=document.getElementById('tree-pad');
-    new ResizeObserver(()=>{pad.style.bottom=(row.offsetHeight+40)+'px'}).observe(row);
+    fitLetterControls(row, pad);
 }
 
 export function galaxy(mount){

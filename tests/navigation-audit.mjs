@@ -22,9 +22,14 @@ try{
  await p.waitForSelector('[data-template="001"]');
  assert.equal(await p.locator('.template-card').count(),25);
  assert.equal(await p.locator('footer a').last().getAttribute('href'),'#preview=tree');
+ const ids=()=>p.locator('.template-card').evaluateAll(cards=>cards.map(card=>card.dataset.template));
+ const all=await ids();
+ assert.equal(all[0],'原创');
  for(const [name,n] of [['上传照片',7],['更换背景图',12],['圣诞 H5',18],['全部',25]]){
     await p.getByRole('button',{name,exact:true}).tap();
     assert.equal(await p.locator('.template-card').count(),n);
+    if(name==='上传照片')assert.deepEqual(await ids(),all.slice(0,n));
+    if(name==='全部')assert.deepEqual(await ids(),all);
  }
  for(const width of [320,390,768,1440]){
     await p.setViewportSize({width,height:844});

@@ -63,3 +63,11 @@ label span{line-height:1.55}
     .field-tools{gap:5px}
     .field-tools button{padding-inline:7px}
 }
+
+#full-gift-preview { display:block }
+#gift-preview {height:min(665px,calc(var(--gift-height,100vh) * .72))}
+@media(pointer:coarse),(max-width:760px){
+    #full-preview{margin:0;width:100%;height:var(--gift-height,100vh);height:min(100dvh,var(--gift-height,100vh));
+        border:0;border-radius:0;padding-top:env(safe-area-inset-top,0px);
+        padding-bottom:calc(env(safe-area-inset-bottom,0px) + var(--gift-gap,0px))}
+}

@@ -1,0 +1,20 @@
+#gesture-camera{
+    position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:80;
+    box-sizing:border-box;max-width:min(186px,43vw);border:1px solid #d9bd767a;
+    background:rgba(18,20,23,.89);color:#fff1c7;border-radius:14px;
+    box-shadow:0 6px 22px #0003;text-align:center;overflow:hidden;pointer-events:auto;
+    font:13px/1.45 system-ui,sans-serif;
+}
+#gesture-camera[data-tree="008"]{right:auto;left:12px;top:auto;bottom:calc(16px + env(safe-area-inset-bottom))}
+#gesture-camera video:not([hidden]){display:block!important;width:100%!important;height:auto!important;max-height:21vh;aspect-ratio:4/3;object-fit:cover;transform:scaleX(-1);opacity:1}
+#gesture-camera video[hidden],#gesture-camera div:empty{display:none!important}
+#gesture-camera div{padding:8px 9px 2px;white-space:normal}
+#gesture-camera button{all:unset;box-sizing:border-box;font:600 13px/1.4 system-ui,sans-serif;cursor:pointer;color:#ffe6a5;min-height:42px;padding:8px 14px;touch-action:manipulation}
+#gesture-camera button:focus-visible{outline:2px solid gold;outline-offset:-4px}
+#gesture-camera button:hover{color:white}
+@media(max-width:650px){
+ #gesture-camera{max-width:min(142px,42vw);right:8px;top:calc(8px + env(safe-area-inset-top));font-size:11px}
+ #gesture-camera button{min-height:40px;padding:6px 10px;font-size:12px}
+ #gesture-camera[data-tree="008"]{left:8px;bottom:calc(10px + env(safe-area-inset-bottom))}
+ #gesture-camera[data-tree="008"] video:not([hidden]){max-height:80px}
+}

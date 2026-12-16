@@ -21,3 +21,5 @@ body[data-static-album] .album-bottom-copy{bottom:35px}
 #gesture-button::before { content:'开启相机'; font-size:13px; white-space:nowrap }
 #gesture-button[aria-pressed=true]::before { content:'关闭相机' }
 #gesture-button[data-state=busy]::before { content:'取消开启' }
+
+.photo-viewer[data-mode="manual"] .viewer-picture img { pointer-events:auto; user-select:none; -webkit-user-select:none; -webkit-user-drag:none; }

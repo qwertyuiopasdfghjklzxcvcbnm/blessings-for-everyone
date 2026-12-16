@@ -21,8 +21,11 @@ try {
   if(mode==='granted')await page.click('#preview-original');
   const f=page.frameLocator('#template-preview');
   await f.locator('#output_canvas').waitFor();
+  await f.locator('#camera-toggle').click();
   await f.locator('#loading').waitFor({state:'hidden',timeout:15000});
   const state=()=>f.locator('#output_canvas').evaluate(()=>[isLoaded,currentState===STATE.GALLERY,frameTick,!!videoElement.srcObject]);
+  if(mode==='granted')await f.locator('#gesture-camera[data-state=active]').waitFor({timeout:30000});
+  if(mode==='pending')await f.locator('#skip-camera').click();
   console.log(mode,await state(),errors);
   if(mode==='granted'){
     assert((await state())[3]);

@@ -18,6 +18,8 @@ export function installCustomization(config) {
     const visit = node => {
         if (node.nodeType === 3) {
             if (node.parentElement?.closest('script,style,noscript,title') || written.get(node) === node.data) return;
+            // The dedicated 007 fields are literal even when broad replacements are active.
+            if (config.letter && node.parentElement?.closest('#lTo,#lGreet,#lBody,#lSign')) return;
             const value = replace(node.data);
             if (value !== node.data) { written.set(node,value); node.data=value; }
         } else if (node.nodeType === 1) {

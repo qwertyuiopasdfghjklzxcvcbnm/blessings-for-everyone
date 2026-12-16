@@ -1,5 +1,5 @@
 const asset = name => window.treeAsset(name);
-const STARTUP_LIMIT = 18000;
+const STARTUP_LIMIT = 180000;
 const INFERENCE_INTERVAL = 1000 / 18;
 let libraryPromise;
 
@@ -11,7 +11,7 @@ function loadLibrary() {
     const script = document.createElement('script');
     script.src = asset('hands.js');
     script.crossOrigin = 'anonymous';
-    const timer = setTimeout(() => fail('手势模型加载超时。请重试。'), 12000);
+    const timer = setTimeout(() => fail('手势模型加载超时。请重试。'), 60000);
     function fail(message) {
       clearTimeout(timer);
       script.remove();

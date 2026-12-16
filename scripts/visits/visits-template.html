@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一份心意 · 访问日报</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f7fb;color:#173353;font:15px/1.65 "Microsoft YaHei",sans-serif;margin:0;font-variant-numeric:tabular-nums}
+main{max-width:940px;padding:32px 20px;margin:auto}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-bottom:20px;border-bottom:1px solid #dae4ee}b{font-weight:600}small,footer{color:#516e87;font-size:13px}h1{letter-spacing:.06em;font:600 32px "Microsoft YaHei",sans-serif}h2{font-size:17px;margin:0 0 12px}
+section{border-radius:18px;border:1px solid #dde8f2;background:white;margin:18px 0;padding:24px}
+nav{justify-content:start}button{cursor:pointer;background:white;color:inherit;border:1px solid #cad9e7;padding:8px 16px;border-radius:12px;font:inherit}
+button[aria-pressed=true]{background:#235b99;color:white;border-color:transparent}
+#metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:24px 0}
+strong{display:block;font-size:clamp(29px,5vw,46px);color:#235b99;line-height:1.4}#metrics div+div strong{color:#147c71}
+.line{display:grid;grid-template-columns:90px auto 68px;gap:14px;align-items:center;margin-top:10px}.line b{text-align:right}
+.track{background:#f1f5fa;border-radius:10px;height:10px;overflow:hidden}i{display:block;height:100%;background:#568bc3;border-radius:10px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}th,td{padding:12px 6px;border-bottom:1px solid #e6eef6}th:first-child,td:first-child{text-align:left}
+td button{background:none;border:0;padding:0;color:#235b99;text-decoration:underline;text-underline-offset:4px}tr.chosen{background:#edf6ff}footer{padding-bottom:24px}
+@media(max-width:520px){main{padding:20px 12px}section{padding:16px}.line{grid-template-columns:68px auto 55px;gap:9px}th,td{font-size:13px;padding:11px 4px}}
+</style>
+</head>
+<body>
+<main>
+<header><b>♡ &nbsp; 一份心意</b><small>北京时间 · __UPDATED__ 更新</small></header>
+<div class="row"><h1>访问日报</h1><nav id="nav"></nav></div>
+<section aria-live="polite"><small id="day"></small>
+<div id="metrics"><div>页面浏览量<strong id="pv"></strong></div><div>独立 IP 数<strong id="ip"></strong></div></div>
+<h2>各页面浏览量</h2><div id="chart"></div>
+</section>
+<section><h2>近 30 天明细</h2><small>点击日期查看当天详情，首日可能不足 24 小时。</small>
+<table><thead><tr><th>日期</th><th>浏览量</th><th>独立 IP</th><th>圣诞祝福</th></tr></thead><tbody></tbody></table></section>
+<footer>按北京时间自然日统计。仅计入首页和各栏目入口的成功请求，过滤常见机器人、素材与内嵌预览；刷新会重复计数，同页切换模板不另计。独立 IP 不等于实际人数。数据可能有日志写入延迟。重新打开桌面快捷方式获取最新报表。</footer>
+</main>
+<script>
+const data=__ROWS__;
+const $=id=>document.getElementById(id);
+const pages={home:'首页',xmas:'圣诞祝福',love:'表白',popup:'弹窗祝福',guide:'分享教程',christmas:'照片树直达'};
+const fmt=n=>n.toLocaleString('zh-CN');
+function show(index){
+ const row=data[index];
+ $('day').textContent=row.day+(index===0?' · 截至本次更新':'');
+ $('pv').textContent=fmt(row.pv);$('ip').textContent=fmt(row.ip);
+ $('chart').innerHTML=Object.keys(pages).sort((a,b)=>row[b]-row[a]).map(k=>
+   '<div class="line">'+pages[k]+'<div class="track"><i style="width:'+100*row[k]/Math.max(row.pv,1)+'%"></i></div><b>'+fmt(row[k])+'</b></div>').join('');
+ document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
+ document.querySelectorAll('tbody tr').forEach((t,i)=>t.classList.toggle('chosen',i===index));
+}
+data.forEach((r,i)=>{
+ if(i<2){const b=document.createElement('button');b.textContent=i?'昨天':'今天';b.onclick=()=>show(i);$('nav').append(b)}
+ const tr=document.querySelector('tbody').insertRow();
+ tr.innerHTML='<td><button>'+r.day+'</button></td><td>'+fmt(r.pv)+'</td><td>'+fmt(r.ip)+'</td><td>'+fmt(r.xmas)+'</td>';
+ tr.querySelector('button').onclick=()=>{show(i);scrollTo(0,0)};
+});
+show(0);
+</script>
+</body>
+</html>

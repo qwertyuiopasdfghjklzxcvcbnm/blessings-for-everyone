@@ -209,7 +209,7 @@ export function createGestureTracker() {
       finishHold(now, null);
       phase = 'blocked';
     },
-    update(points, now, aspect, locate) {
+    update(points, now, aspect, locate, { shapesOnly = false } = {}) {
       const isPinching = phase === 'aim' || phase === 'press' || phase === 'held';
       const hand = measureHand(points, aspect, pose, isPinching);
       if (!hand) {
@@ -233,6 +233,10 @@ export function createGestureTracker() {
         return { status: 'none', pressProgress: 0 };
       }
       lastSeen = now;
+      if (shapesOnly) {
+        if (phase !== 'blocked') resetAim('blocked');
+        return moveScene(hand, now);
+      }
 
       if (phase === 'held') {
         if (hand.gap < RELEASED) {

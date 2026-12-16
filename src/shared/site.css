@@ -121,3 +121,29 @@ h1{margin:0}
   .hero-lead{margin-top:22px}
   .greeting-list{margin-block:34px 20px}
 }
+.home{position:relative}
+.home-contact{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;white-space:nowrap;color:#244561;font-size:13px;padding:0 4px 0 15px;background:#ffffffcd;border:1px solid #fff;border-radius:99px}
+.home-contact>span:first-child{padding-right:11px;border-right:1px solid #8eacbf}
+.home-contact button{font:inherit;color:inherit;padding:0 11px;display:flex;align-items:center;gap:6px;min-height:42px;cursor:pointer;background:none;border:0;border-radius:99px}
+.home-contact strong{letter-spacing:.04em;user-select:text}
+.home-contact button:hover{color:#a63444}
+#copy-result:not(:empty){position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);border-radius:12px;background:#1b3d56;color:white;padding:4px 10px}
+@media(max-width:760px){.home .hero{padding-bottom:calc(104px + env(safe-area-inset-bottom))}}
+
+.home-contact .guide-link{display:inline-flex;align-items:center;justify-content:center;position:relative;padding:0 12px 0 15px;min-height:44px;color:#205591;font-weight:600;text-decoration:none}
+.home-contact .guide-link:before{content:"";position:absolute;left:0;height:18px;border-left:1px solid #8eacbf}
+.home-contact .guide-link:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:570px){
+ .home-contact{font-size:12px;padding:4px 7px;max-width:calc(100% - 16px)}
+ .home-contact .guide-link{flex-direction:column;padding:0 4px 0 10px;line-height:1.55}
+ .home-contact .guide-link span{font-size:11px;font-weight:400}
+ .home-contact button{padding:0 9px;gap:4px}
+ .home-contact>span:first-child{padding-right:7px}
+}
+@media(max-width:395px){
+ .home-contact{display:grid;grid-template-columns:auto auto;column-gap:5px;border-radius:20px;padding:4px 9px}
+ .home-contact>span:first-child{grid-area:1/1;border:0;text-align:center;padding:0;pointer-events:none;align-self:start;margin-top:3px;font-size:11px}
+ .home-contact button{grid-area:1/1;padding:16px 3px 0}
+ .home-contact .guide-link{grid-area:1/2}
+}
+@media(max-width:319px){.home-contact button svg{display:none}.home-contact{font-size:11px;padding-inline:4px}}

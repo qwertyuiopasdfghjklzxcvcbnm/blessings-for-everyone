@@ -3,7 +3,7 @@ import { preloadCameraLibrary, startCamera } from './camera.js';
 import { createGestureTracker } from './gestures.js';
 import { createPhotoCollection } from './photos.js';
 
-const DEFAULT_MUSIC_SRC = './music.mp3';
+const DEFAULT_MUSIC_SRC = window.templateData?.music || './music.mp3';
 const SHAPE_ORDER = ['tree', 'nebula', 'heart', 'ring', 'spiral'];
 const SHAPE_META = {
   tree: { name: '圣诞树', gesture: '握拳' },
@@ -89,6 +89,7 @@ const uploadAddInput = byId('upload-add-input');
 const musicUploadInput = byId('music-upload-input');
 const uploadStatus = byId('upload-status');
 const music = byId('music');
+if (music) music.src = DEFAULT_MUSIC_SRC;
 const musicButton = byId('music-button');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const cameraSupported = (() => {
@@ -202,12 +203,13 @@ function flyFrom(bounds) {
 function openPhoto(id, opener, { bounds = null, pinch = false } = {}) {
   const index = collection.all.findIndex(photo => photo.id === id);
   if (index < 0 || viewer) return;
-  if (!pinch && camera) stopGesture();
+  // Manual photo browsing owns the dialog, not the camera session.
+  if (!pinch && camera) camera.tracker.cancel(performance.now());
   viewer = { index, opener, pinch, fromStage: Boolean(bounds), flight: null, closing: false, imageRequest: 0 };
   scene?.setHandTrail(null);
   dialog.dataset.mode = pinch ? 'pinch' : 'manual';
   previous.hidden = next.hidden = pinch;
-  scene?.setViewing(true);
+  scene?.setViewing(true, { allowMotion: !pinch });
   if (bounds) scene?.setFloatingPhoto(id);
   renderPhoto(index);
   if (typeof dialog.showModal === 'function') dialog.showModal();
@@ -237,6 +239,16 @@ function finishPhoto(view) {
   opener.focus({ preventScroll: true });
 }
 
+function finishAfterCloseAnimation(view, animation) {
+  // Hidden frames and interrupted animations must not trap a modal open.
+  const finish = () => {
+    clearTimeout(deadline);
+    finishPhoto(view);
+  };
+  const deadline = setTimeout(finish, 500);
+  animation.finished.then(finish, finish);
+}
+
 function closePhoto({ immediate = false, gesture = false } = {}) {
   const view = viewer;
   if (!view) return;
@@ -248,8 +260,10 @@ function closePhoto({ immediate = false, gesture = false } = {}) {
   if (view.closing) return;
   view.closing = true;
   if (view.pinch && view.flight) {
-    view.flight.reverse();
-    view.flight.finished.then(() => finishPhoto(view), () => {});
+    try {
+      view.flight.reverse();
+      finishAfterCloseAnimation(view, view.flight);
+    } catch { finishPhoto(view); }
     return;
   }
   view.flight?.cancel();
@@ -266,11 +280,11 @@ function closePhoto({ immediate = false, gesture = false } = {}) {
         duration: 180, easing: 'ease-in', fill: 'both',
       });
   view.flight = anim;
-  anim.finished.then(() => finishPhoto(view), () => {});
+  finishAfterCloseAnimation(view, anim);
 }
 
 function turnPhoto(direction) {
-  if (!viewer || viewer.pinch) return;
+  if (!viewer || viewer.pinch || viewer.closing) return;
   const index = viewer.index + direction;
   if (index >= 0 && index < collection.all.length) {
     viewer.flight?.cancel();
@@ -282,12 +296,12 @@ function turnPhoto(direction) {
   }
 }
 
-viewerClose.addEventListener('click', () => closePhoto());
+viewerClose.addEventListener('click', () => closePhoto({ immediate: true }));
 previous.addEventListener('click', () => turnPhoto(-1));
 next.addEventListener('click', () => turnPhoto(1));
 dialog.addEventListener('cancel', event => {
   event.preventDefault();
-  closePhoto();
+  closePhoto({ immediate: true });
 });
 dialog.addEventListener('keydown', event => {
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -300,6 +314,38 @@ dialog.addEventListener('click', event => {
   const area = viewerImage.getBoundingClientRect();
   if (event.clientX < area.left || event.clientX > area.right || event.clientY < area.top || event.clientY > area.bottom) closePhoto();
 });
+
+
+const viewerPicture = viewerImage.closest('.viewer-picture');
+viewerImage.draggable = false;
+
+function photoPixelsAt(event) {
+  if (!viewerImage.naturalWidth || !viewerImage.naturalHeight) return false;
+  // object-fit: contain leaves letterbox pixels outside the displayed image.
+  const r = viewerImage.getBoundingClientRect();
+  const scale = Math.min(r.width / viewerImage.naturalWidth, r.height / viewerImage.naturalHeight);
+  const w = viewerImage.naturalWidth * scale, h = viewerImage.naturalHeight * scale;
+  return w > 0 && h > 0 &&
+    Math.abs(event.clientX - (r.left + r.width / 2)) <= w / 2 + .5 &&
+    Math.abs(event.clientY - (r.top + r.height / 2)) <= h / 2 + .5;
+}
+function isPictureTarget(event) {
+  return event.target === dialog || event.target === viewerPicture || viewerPicture?.contains(event.target);
+}
+dialog.addEventListener('mousedown', event => {
+  if (event.button === 0 && viewer && !viewer.pinch && isPictureTarget(event) && photoPixelsAt(event)) {
+    // Cancel native selection before it starts; leave control focus and single clicks alone.
+    event.preventDefault();
+  }
+}, true);
+viewerPicture?.addEventListener('dragstart', event => event.preventDefault());
+dialog.addEventListener('dblclick', event => {
+  if (!viewer || viewer.pinch || viewer.closing || !isPictureTarget(event) || !photoPixelsAt(event)) return;
+  event.preventDefault();
+  event.stopPropagation();
+  closePhoto({ immediate: true });
+});
+
 
 function clearAim() {
   scene?.setAiming(false);
@@ -495,11 +541,14 @@ function showPose(session, points, now) {
     const range = Math.max(28, Math.min(54, Math.min(bounds.width, bounds.height) * .055));
     return scene.pick(bounds.left + point.x * bounds.width, bounds.top + point.y * bounds.height, range, currentTarget);
   };
-  const result = session.tracker.update(points, now, cameraAspect, locate);
+  const manualPhoto = Boolean(viewer && !viewer.pinch);
+  const result = session.tracker.update(points, now, cameraAspect, locate, {
+    shapesOnly: manualPhoto || !grid.hidden,
+  });
   drawHandOverlay(points, result.status);
   setCameraBadge(result.status, POSE_LABELS[result.status] || '手势识别中');
 
-  if (result.close) closePhoto({ gesture: true });
+  if (result.close && viewer?.pinch) closePhoto({ gesture: true });
   if (result.aim && !viewer) {
     scene.setAiming(true);
     reticle.style.transform = 'translate3d(' + result.aim.x * bounds.width + 'px,' + result.aim.y * bounds.height + 'px,0)';
@@ -538,8 +587,8 @@ function showPose(session, points, now) {
     scene.setHandTrail(null);
   }
 
-  if (viewer) return;
-  if (result.open) {
+  if (viewer?.pinch) return;
+  if (result.open && !viewer && grid.hidden) {
     const origin = scene.photoBounds(result.open);
     if (origin) openPhoto(result.open, gestureButton, { bounds: origin, pinch: true });
     return;
@@ -979,10 +1028,12 @@ function applyAlbumConfig(config) {
       if(initial){
         grid.replaceChildren(...initial.map((src,i)=>{
           const link=document.createElement('a');
+          link.className='print';
           link.dataset.photoId='local-'+i;
           link.href=src;
           const image=new Image();
-          image.alt='照片 '+(i+1);
+          image.alt=window.templateData.albumCaptions?.[i]||'照片 '+(i+1);
+          link.setAttribute('aria-label','查看'+image.alt);
           image.src=src;
           link.append(image);
           return link;
@@ -1009,7 +1060,10 @@ albumPhotosButton.addEventListener('click', () => {
   grid.hidden = !grid.hidden;
   albumPhotosButton.setAttribute('aria-expanded', String(!grid.hidden));
   albumPhotosButton.textContent = grid.hidden ? '查看相册' : '收起相册';
-  if (!grid.hidden && camera) stopGesture();
+  if (!grid.hidden && camera) {
+    camera.tracker.cancel(performance.now());
+    clearAim();
+  }
   scene?.setRunning(!document.hidden && grid.hidden);
 });
 grid.addEventListener('click', event => {

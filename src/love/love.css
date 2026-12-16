@@ -29,6 +29,13 @@
 .initial-photos .btn { width:100%; }
 .initial-photos .replacement-heading { margin-top:2px; }
 .initial-photos .field-hint { margin:0; }
+.letter-fields { display:grid; gap:12px; min-width:0; margin:24px 0 0; padding:13px; border:1px solid #cedbea; border-radius:12px; background:#f9fbff; }
+.letter-fields[hidden] { display:none; }
+.letter-fields legend { padding:0 4px; font-size:14px; font-weight:600; }
+.letter-fields .field-hint { margin:0; }
+.letter-fields textarea { width:100%; min-width:0; min-height:106px; resize:vertical; border:1px solid #cedbea; border-radius:11px; background:#fbfdff; color:inherit; padding:12px; font:inherit; line-height:1.55; }
+.letter-fields textarea:focus { outline:2px solid var(--p-action); outline-offset:1px; }
+@media(max-width:800px) { .letter-fields textarea { font-size:16px; } }
 .initial-photos input[hidden] { display:none; }
 
 /* Use the whole viewport for the tree. The close action floats above the scene. */
@@ -153,3 +160,25 @@
 }
 @media(prefers-reduced-motion:reduce){.template-card,.template-image img{transition:none}}
 .tree-full-preview .large-toolbar{background:transparent}
+
+/* iOS/WeChat can keep the layout viewport behind the browser toolbars.
+   Constrain the host, not each template's canvas or its camera events. */
+.finished-preview, #large-preview.tree-full-preview {
+    box-sizing:border-box;bottom:auto;min-height:0;
+    height:var(--gift-height,100vh);
+    height:min(100dvh,var(--gift-height,100vh));
+    padding-bottom:calc(env(safe-area-inset-bottom,0px) + var(--gift-gap,0px));
+}
+.finished-preview iframe { min-width:0;min-height:0; }
+#large-preview:not(.tree-full-preview) {
+    height:calc(var(--gift-height,100vh) - 32px);
+    height:calc(min(100dvh,var(--gift-height,100vh)) - 32px);
+    padding-bottom:var(--gift-gap,0px);
+}
+@media(pointer:coarse),(max-width:760px){
+    #large-preview:not(.tree-full-preview){margin:0;width:100%;height:var(--gift-height,100vh);
+        height:min(100dvh,var(--gift-height,100vh));border-radius:0;
+        padding-bottom:calc(env(safe-area-inset-bottom,0px) + var(--gift-gap,0px))}
+    #large-preview:not(.tree-full-preview) .large-toolbar{padding-top:calc(10px + env(safe-area-inset-top,0px))}
+    #large-preview:not(.tree-full-preview) #large-preview-stage{height:calc(100% - 64px - env(safe-area-inset-top,0px))}
+}

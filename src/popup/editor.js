@@ -1,6 +1,8 @@
+import { installViewport, panBridge } from '../shared/viewport.js';
 import { defaults, renderGift, normalizeConfig } from './gift.js';
 import { saveHTML } from '../shared/download.js';
 
+const phoneViewport = installViewport();
 const form = document.getElementById('popup-form');
 const preview = document.getElementById('gift-preview');
 const status = document.getElementById('form-status');
@@ -24,7 +26,7 @@ function update() {
     document.getElementById('message-count').textContent = `（${count(form.elements.messages.value)} 条）`;
     try {
         const config = readForm();
-        preview.srcdoc = renderGift(config);
+        preview.srcdoc = renderGift(config).replace('</body>',()=>panBridge()+'</body>');
         document.title = config.title;
         status.textContent = '预览已更新，下载后会保留这些设置。';
     } catch (error) { status.textContent = error.message; }
@@ -56,16 +58,18 @@ form.addEventListener('submit', event => {
 });
 fullButton.addEventListener('click', () => {
     try {
-        fullFrame.srcdoc = renderGift(readForm());
+        fullFrame.srcdoc = renderGift(readForm()).replace('</body>',()=>panBridge()+'</body>');
         if (!fullPreview.open) {
             previousOverflow = document.body.style.overflow;
             fullPreview.showModal();
+            phoneViewport.reset();
             document.body.style.overflow = 'hidden';
         }
     } catch (error) { status.textContent = error.message; }
 });
 document.getElementById('close-full-preview').addEventListener('click', () => fullPreview.close());
 fullPreview.addEventListener('close', () => {
+    phoneViewport.reset();
     fullFrame.srcdoc = '';
     document.body.style.overflow = previousOverflow;
     fullButton.focus({ preventScroll: true });

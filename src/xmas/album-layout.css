@@ -7,3 +7,12 @@ body { position:relative; }
     .player-content { min-width:0; margin-left:12px; }
 }
 @media (max-width:360px){ .album-cover { display:none; } .player-content { margin-left:0; } }
+#prompt-text{bottom:auto;top:26%;font:600 clamp(15px,2vw,22px)/1.5 system-ui}
+@media(max-width:650px){#prompt-text{top:31%}}
+
+#photo-modal.visible[data-gesture]::after {
+    content:"松开拇指和食指，返回相册";
+    position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));
+    background:#17140dea;color:#ffe6a5;border-radius:22px;
+    padding:8px 16px;font:14px/1.5 system-ui;pointer-events:none;
+}

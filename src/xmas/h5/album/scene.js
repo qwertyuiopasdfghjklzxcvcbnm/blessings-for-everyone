@@ -690,6 +690,7 @@ function createScene(THREE, { mount, photos, reducedMotion, onPhoto, onFailure }
   let pinchDistance = 0;
   const activePointers = new Map();
   let viewing = false;
+  let viewerAllowsMotion = false;
   let floatingPhoto = null;
   let nebulaSpread = 1;
   const trailInk = new THREE.Color(GOLD);
@@ -980,7 +981,7 @@ function createScene(THREE, { mount, photos, reducedMotion, onPhoto, onFailure }
   }
 
   function draw(dt) {
-    if (!aiming && !viewing) {
+    if (!aiming && (!viewing || viewerAllowsMotion)) {
       if (reducedMotion) {
         morphProgress = 1;
       } else if (morphProgress < 1) {
@@ -1088,7 +1089,7 @@ function createScene(THREE, { mount, photos, reducedMotion, onPhoto, onFailure }
     const dt = previousTime ? Math.min(.05, (now - previousTime) / 1000) : 1 / 60;
     previousTime = now;
     if (!reducedMotion && !viewing) elapsed += dt;
-    if ((!reducedMotion && !viewing) || dirty) {
+    if ((!reducedMotion && (!viewing || viewerAllowsMotion)) || dirty) {
       dirty = false;
       draw(dt);
     }
@@ -1515,7 +1516,8 @@ function createScene(THREE, { mount, photos, reducedMotion, onPhoto, onFailure }
       dirty = true;
       if (!running) draw(0);
     },
-    setViewing(value) {
+    setViewing(value, { allowMotion = false } = {}) {
+      viewerAllowsMotion = value && allowMotion;
       if (value) {
         clearHover();
         inertiaX = 0;

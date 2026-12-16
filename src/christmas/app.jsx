@@ -11,6 +11,23 @@ import { readConfig, downloadTree } from './personalize.js';
 import { compressImage, createTextureFromBase64, CameraSync, SceneContent } from './scene.jsx';
 import { PhotoViewer } from './photo-viewer.jsx';
 import { applyMode } from './photo-state.js';
+import { installViewport } from '../shared/viewport.js';
+if (!__CHRISTMAS_GIFT__) installViewport(true);
+// HDR is an enhancement, not a prerequisite for the first frame.
+function BasicLighting(){
+    return <><directionalLight position={[5,8,4]} intensity={3} />
+        <directionalLight position={[-4,2,3]} intensity={2} /></>;
+}
+class OptionalEnvironment extends React.Component {
+    state = {failed:false};
+    static getDerivedStateFromError(){return {failed:true};}
+    render(){
+        if(this.state.failed)return <BasicLighting />;
+        return <React.Suspense fallback={<BasicLighting />}>
+            <Environment files={getEnvironmentURL()} />
+        </React.Suspense>;
+    }
+}
 const App = () => {
     const [photos, setPhotos] = useState([]);
     const latestPhotos = useRef([]);
@@ -21,10 +38,16 @@ const App = () => {
         const config = readConfig();
         const demo = document.body.dataset.demoPhotos;
         const sources = demo ? demo.split(',') : config.photos;
-        Promise.all(sources.map(createTextureFromBase64)).then(textures => {
-            if (disposed) textures.forEach(texture => texture.dispose());
-            else { setPhotos(textures); setReady(true); }
-        }).catch(error => { document.getElementById('upload-status').textContent = error.message; });
+        Promise.allSettled(sources.map(createTextureFromBase64)).then(results => {
+            const textures=results.filter(r=>r.status==='fulfilled').map(r=>r.value);
+            if (disposed) { textures.forEach(texture=>texture.dispose()); return; }
+            // User uploads may already have completed while demo photos were in flight.
+            setPhotos(current=>[...textures,...current]);
+            setReady(true);
+            if(textures.length!==sources.length){
+                document.getElementById('upload-status').textContent='有照片未能加载，其余照片仍可查看';
+            }
+        });
         return () => { disposed = true; };
     }, []);
     useEffect(() => {
@@ -117,7 +140,7 @@ const App = () => {
         <Canvas camera={{ position: [0, 0, __CHRISTMAS_GIFT__ ? 150 : 170], fov: 50 }} gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping }} dpr={[1, 1.5]} fallback={<p className="webgl-error">浏览器未启用 3D，请用系统浏览器打开并开启硬件加速。</p>}>
             <color attach="background" args={['#050505']} />
             <ambientLight intensity={0.2} />
-            <Environment files={getEnvironmentURL()} />
+            <OptionalEnvironment />
             <ResponsiveCamera /><SceneReady /><CameraSync />
             <SceneContent photos={photos} />
             <EffectComposer disableNormalPass><Bloom luminanceThreshold={0.5} mipmapBlur intensity={1.5} /></EffectComposer>
