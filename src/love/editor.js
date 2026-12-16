@@ -301,8 +301,24 @@ async function route() {
         $('back-to-gallery').textContent='← 返回成品';
     }
     selected=entry;sourceHTML='';$('gallery').hidden=true;$('workspace').hidden=false;busy(true);
-    $('upstream-template').style.display=isTree()?'none':'';
-    $('workspace-title').textContent=entry.name;$('template-number').textContent=isTree()?"原创 / 照片相册":`${entry.id} / ${entry.category} / 原版模板`;$('upstream-template').href=entry.source || `${upstreamURL}/tree/${entry.commit}/Web/${entry.id}`;$('template-status').textContent='正在载入原版模板…';
+    const credit=$('upstream-template');
+    const repo=christmas ? (entry.repo ? 'https://github.com/'+entry.repo : '') : upstreamURL;
+    const source=isTree() ? '' : repo || entry.source;
+    credit.style.display=source?'':'none';
+    if(source){
+        credit.href=source;
+        credit.title=repo ? '前往 GitHub · '+repo.slice('https://github.com/'.length) : '查看原版网页';
+        // Public source does not always come with an open-source license.
+        $('credit-label').textContent=!repo ? '此模板借鉴他人网页作品' :
+            entry.repo==='kunkun-778/digital-christmas-tree' ? '此模板借鉴他人公开项目' : '此模板借鉴他人开源项目';
+    }else{
+        credit.removeAttribute('href');
+        credit.removeAttribute('title');
+        $('credit-label').textContent='';
+    }
+    $('workspace-title').textContent=entry.name;
+    $('template-number').textContent=isTree()?'原创 / 照片相册':[entry.id,entry.category,'原版模板'].join(' / ');
+    $('template-status').textContent='正在载入原版模板…';
     try{
         const response=await fetch(isTree()?'../christmas/preview.html':`./templates/${id}/index.html`);if(!response.ok)throw new Error(`模板加载失败（${response.status}），请重试。`);
         const html=await response.text();if(number!==loadNumber)return;

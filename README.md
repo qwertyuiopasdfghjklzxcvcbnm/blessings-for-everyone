@@ -2,6 +2,8 @@
 
 一个可以扩展的祝福网页集合。选择一种表达方式，写下心意，下载成可以离线保存的 HTML 礼物。
 
+[模板来源与致谢](#模板来源与致谢) · [本地运行](#本地运行)
+
 ![主页预览](docs/home.png)
 
 ## 现在可以做什么
@@ -34,6 +36,26 @@
 - 署名和祝福语支持多行；可调整弹窗速度、实时预览。完整预览在当前页的弹层打开，不依赖新窗口或浏览器弹窗权限。
 - 下载单文件 HTML，包含全部自定义内容，可离线播放、暂停和清空。
 - 限制同时存在的弹窗数量，避免长时间播放无限堆积。
+
+## 模板来源与致谢
+
+感谢以下作者公开分享作品。这里的模板名称是站内展示名，原始设计、动画与代码来自对应项目。我们在原作基础上做了中文界面、手机适配、内容编辑与下载等改动，具体功能因模板而异。喜欢某个模板，可以直接去原作者的 GitHub 点一颗 Star。
+
+| 站内模板 | 作者与原仓库 |
+| --- | --- |
+| 表白 001–034 · 全部 34 套 | 小孙同学 · [sun0225SUN/Awesome-Love-Code](https://github.com/sun0225SUN/Awesome-Love-Code) |
+| 圣诞 001 · 雪松与彩灯 | [christmastreej/christmastreej.github.io](https://github.com/christmastreej/christmastreej.github.io) |
+| 圣诞 002 · 极光爱心 | [timotechnology/christmas-tree](https://github.com/timotechnology/christmas-tree) |
+| 圣诞 004 · 流光绘树 | [krishnachoudhary1969/Merry-Christmas](https://github.com/krishnachoudhary1969/Merry-Christmas) |
+| 圣诞 005 · 旋转相册 | [MuQY1818/MerryChristmas](https://github.com/MuQY1818/MerryChristmas) |
+| 圣诞 007 · 圣诞情书 | [kunkun-778/digital-christmas-tree](https://github.com/kunkun-778/digital-christmas-tree) |
+| 圣诞 008 · 金色星河 | [lecrix/my-christmas](https://github.com/lecrix/my-christmas) |
+
+也感谢歪斯 Wise 的 [WiseWong6/Christmas_tree](https://github.com/WiseWong6/Christmas_tree)，此前收录的「拍立得礼盒」（006）来自该项目，现已不再单独展示。
+
+圣诞 009–026 来自第三方 H5 页面，感谢原作者的创作。每一项的来源见[圣诞模板清单](src/xmas/templates.json)中的 `source` 字段。未确认这些页面的 GitHub 仓库或开源许可，因此不将它们列为开源项目。
+
+本仓库的 MIT 许可不覆盖第三方作品。各模板及照片、音乐、字体等素材的使用条件以各自的授权为准。具体版本与改动见[表白模板说明](docs/love-templates.md)、[圣诞模板说明](docs/xmas-templates.md)和[第三方声明](THIRD_PARTY_NOTICES.md)。
 
 ## 本地运行
 
