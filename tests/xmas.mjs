@@ -15,6 +15,8 @@ await mkdir('dist/xmas/previews',{recursive:true});
 for(const {id,h5} of entries){
  if(process.env.ONLY&&!process.env.ONLY.split(',').includes(id))continue;
  const p=await browser.newPage({viewport:{width:960,height:720}});
+
+ await p.addLocatorHandler(p.locator('#site-welcome[open]'),d=>d.locator('.site-welcome-close').click());
  const errors=new Set();
  p.on('pageerror',e=>errors.add(e.message.slice(0,125)));
  p.on('response',r=>{if(r.status()>=400)errors.add(r.url().slice(0,140))});
@@ -45,12 +47,12 @@ for(const {id,h5} of entries){
     await p.close();
     continue;
   }
-  const supports=['002','005','007','008'].includes(id);
+  const supports=['002','005','007','008','027'].includes(id);
   assert.equal(await p.locator('#add-initial-photos').isVisible(),supports);
   if(supports){
     const [picker]=await Promise.all([p.waitForEvent('filechooser'),p.click('#add-initial-photos')]);
     await picker.setFiles(['assets/previews/tree.png','src/xmas/previews/001.jpg']);
-    await p.getByText('已添加 2 张照片',{exact:true}).waitFor();
+    await p.getByText(id==='027'?'已添加 2 / 21 张照片':'已添加 2 张照片',{exact:true}).waitFor();
     await p.waitForFunction(()=>document.querySelector('#template-preview').contentWindow.__loveTemplateConfig?.initialPhotos?.length===2);
     await p.click('#preview-original');
     await p.waitForFunction(()=>document.querySelector('#template-preview').contentWindow.__loveTemplateConfig?.initialPhotos===undefined);

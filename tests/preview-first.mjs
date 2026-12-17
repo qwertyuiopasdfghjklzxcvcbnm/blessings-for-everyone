@@ -10,6 +10,8 @@ const origin='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||(process.platform==='win32'?resolve(process.env.LOCALAPPDATA,'ms-playwright/chromium-1248/chrome-win64/chrome.exe'):undefined),args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 try {
  const p=await browser.newPage({viewport:{width:390,height:844}});
+
+ await p.addLocatorHandler(p.locator('#site-welcome[open]'),d=>d.locator('.site-welcome-close').click());
  await p.goto(origin+'/xmas/');
  const cards=p.locator('.template-card');
  await cards.first().click();
@@ -28,7 +30,7 @@ try {
  await p.getByRole('link',{name:'← 返回成品'}).click();
  await p.waitForURL('**/xmas/#preview=tree');
  await p.locator('.finished-toolbar a').first().click();
- await cards.nth(1).click();
+ await p.locator('[data-template="001"]').click();
  await f.locator('body').waitFor();
  await p.click('#use-template');
  await p.locator('#apply-template:enabled').waitFor();

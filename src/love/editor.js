@@ -1,10 +1,11 @@
 import { installViewport } from '../shared/viewport.js';
 import { unzipSync,zipSync,strFromU8,strToU8 } from 'fflate';
 import { templates as loveTemplates,upstreamURL } from './templates.js';
+import { featureTags, featureFilters, mountOptions } from '../xmas/template-options.js';
 import trees from '../xmas/templates.json';
 const christmas=document.body.classList.contains('xmas-page');
 const templates=christmas ? [
-    {id:'原创',name:'照片圣诞树',category:'上传照片',thumbnail:'../assets/previews/tree.png',href:'../christmas/'},
+    {id:'原创',name:'照片圣诞树',category:'上传照片',style:'照片圣诞树',features:{maxPhotos:true,camera:true},thumbnail:'../assets/previews/tree.png',href:'../christmas/'},
     ...trees
 ] : loveTemplates;
 import { customizeHTML } from './adapter.js';
@@ -13,29 +14,7 @@ import { configTag, saveHTML } from '../shared/download.js';
 const nativeTree={...templates[0],id:'tree',title:'Merry Christmas',designWidth:1000,designHeight:750,defaultTexts:['MERRY CHRISTMAS']};
 const isTree=()=>christmas && selected===nativeTree;
 let treePhotos=[];
-const backgrounds=['012','013','015','016','017','018','021','022','023','024','025','026'];
-const photoLimits={...Object.fromEntries(backgrounds.map(id=>[id,1])),'011':60,'019':10,'002':100,'005':80,'007':12,'008':100};
-const supportsPhotos=entry=>christmas && (entry===nativeTree || !!photoLimits[entry?.id]);
-// A template can belong to multiple feature filters. Mouse controls don't
-// count as gestures; this list is limited to the camera-enabled hand models.
-const christmasFilters=['全部','上传照片','更换背景图','可用手势'];
-const HANDS=new Set(['tree','002','005','007','008','011','019']);
-const styles={
-    tree:'照片圣诞树','001':'手绘童话','002':'粒子树','004':'线条动画',
-    '005':'旋转相册','007':'情书','008':'金色粒子','009':'星光动画',
-    '010':'开箱贺卡','011':'照片相册','012':'信封贺卡','013':'信封贺卡',
-    '014':'信封贺卡','015':'粒子树','016':'信封贺卡','017':'粒子树',
-    '018':'创意动画','019':'照片圣诞树','020':'惊喜礼盒','021':'飘雪贺卡',
-    '022':'飘雪贺卡','023':'飘雪贺卡','024':'飘雪贺卡','025':'飘雪贺卡','026':'场景贺卡',
-};
-const templateKey=t=>t.href?'tree':t.id;
-function christmasFeatures(t){
-    const id=templateKey(t),tags=[];
-    if(backgrounds.includes(id))tags.push('更换背景图');
-    else if(id==='tree'||photoLimits[id])tags.push('上传照片');
-    if(HANDS.has(id))tags.push('可用手势');
-    return tags;
-}
+const supportsPhotos=entry=>christmas && !!(entry?.features?.maxPhotos || entry?.features?.background);
 async function initialPhoto(file){
     if(file.size>20*1024*1024)throw Error('单张照片不能超过 20 MB');
     const src=URL.createObjectURL(file);
@@ -76,10 +55,10 @@ function renderGallery() {
     const query=$('template-search').value.trim().toLowerCase();
     const featured=[],regular=[];
     for(const t of templates){
-        const tags=christmas?christmasFeatures(t):[t.category];
+        const tags=christmas?featureTags(t):[t.category];
         if(category!=='全部'&&!tags.includes(category))continue;
-        const searchTag=christmas?styles[templateKey(t)]:t.category;
-        if(![t.id,t.name,searchTag,...tags].join(' ').toLowerCase().includes(query))continue;
+        const searchTag=christmas?t.style:t.category;
+        if(![t.id,t.name,searchTag,t.category,...tags].join(' ').toLowerCase().includes(query))continue;
         const photoFirst=christmas && category==='全部' && tags.includes('上传照片');
         (photoFirst?featured:regular).push(t);
     }
@@ -88,11 +67,11 @@ function renderGallery() {
     for(const t of found){
         const card=make('a','template-card');card.href=christmas ? '#preview='+(t.href?'tree':t.id) : `#template=${t.id}`;card.dataset.template=t.id;card.setAttribute('aria-label',christmas?t.name+'，预览成品':`${t.id} ${t.name}，使用原版模板`);
         const visual=make('div','template-image'),image=make('img');image.src=thumbnailURL(t);image.alt=`${t.name}的原版预览`;image.loading='lazy';image.width=640;image.height=480;visual.append(image,make('span','template-id',t.id));
-        const heading=make('div','template-card-heading');heading.append(make('h2','',t.name),make('span','','↗'));card.append(visual,heading,make('span','template-category',christmas?styles[templateKey(t)]:t.category));fragment.append(card);
+        const heading=make('div','template-card-heading');heading.append(make('h2','',t.name),make('span','','↗'));card.append(visual,heading,make('span','template-category',christmas?t.style:t.category));fragment.append(card);
     }
     $('template-grid').replaceChildren(fragment);$('template-count').textContent=`${String(found.length).padStart(2,'0')} / ${templates.length} 个模板`;$('no-results').hidden=found.length!==0;
 }
-for(const name of christmas?christmasFilters:['全部',...new Set(templates.map(t=>t.category))]){
+for(const name of christmas?featureFilters(templates):['全部',...new Set(templates.map(t=>t.category))]){
     const button=make('button','',name);button.type='button';button.setAttribute('aria-pressed',String(name===category));button.onclick=()=>{category=name;for(const item of $('template-filters').children)item.setAttribute('aria-pressed',String(item===button));renderGallery();};$('template-filters').append(button);
 }
 $('template-search').addEventListener('input',renderGallery);renderGallery();
@@ -104,6 +83,13 @@ function addReplacement(from='',to=from) {
     return b;
 }
 $('add-replacement').onclick=()=>addReplacement()?.focus();
+const options=make('div','template-options');
+options.hidden=true;
+const replacementsPanel=make('div','replacement-panel');
+const replacementHeading=$('add-replacement').parentElement;
+replacementHeading.before(options,replacementsPanel);
+replacementsPanel.append(replacementHeading,replacementHeading.nextElementSibling,$('replacement-list'),$('original-texts'));
+let readOptions=null;
 const hasLetter=entry=>christmas && entry?.id==='007';
 const letterGroup=make('fieldset','letter-fields');
 letterGroup.id='letter-editor';letterGroup.hidden=true;letterGroup.disabled=true;
@@ -132,6 +118,7 @@ function configuration(validate=true) {
     const replacements=[...$('replacement-list').children].map(row=>({from:row.querySelector('.replace-from').value,to:row.querySelector('.replace-to').value})).filter(row=>row.from);
     if(new Set(replacements.map(r=>r.from)).size!==replacements.length)throw new Error('原版文字有重复，请合并后再预览或下载。');
     const config={version:1,template:selected.id,title,replacements};
+    if(readOptions)config[selected.editor]=readOptions();
     if(hasLetter(selected)){
         config.letterMode='mine';
         config.letter=Object.fromEntries(Object.entries(letterInputs).map(([key,input])=>[key,input.value]));
@@ -208,10 +195,22 @@ function deliverFiles(){
     pendingFiles=null;
     input.dispatchEvent(new Event('change'));
 }
+// Keep both upload entry points in the same draft; the original demo remains independent.
+for(const frame of [preview,largeFrame])frame.addEventListener('load',()=>{
+    if(!christmas || selected?.editor!=='shiguang' || !previewConfigs.get(frame)?.shiguang)return;
+    const doc=frame.contentDocument;
+    doc?.addEventListener('change',event=>{
+        if(event.target.id!=='photos' || !event.target.files.length)return;
+        event.stopImmediatePropagation();
+        if(addPhotos.disabled)return;
+        picker.files=event.target.files;
+        picker.dispatchEvent(new Event('change'));
+    },true);
+});
 picker.onchange=async()=>{
     if(!sourceHTML || !picker.files.length || !supportsPhotos(selected))return;
     if(!isTree()){
-        const files=Array.from(picker.files),limit=photoLimits[selected.id],generation=loadNumber;
+        const files=Array.from(picker.files),limit=selected.features.background?1:selected.features.maxPhotos,generation=loadNumber;
         picker.value='';
         const status=$('template-status');
         if((limit===1?0:treePhotos.length)+files.length>limit){status.textContent='这个模板最多添加 '+limit+' 张初始照片。';return;}
@@ -243,7 +242,8 @@ picker.onchange=async()=>{
 };
 function setPhotos(photos){
     treePhotos=photos;
-    count.textContent='已添加 '+photos.length+' 张照片';
+    const max=christmas && selected?.editor && selected.features?.maxPhotos;
+    count.textContent='已添加 '+photos.length+(typeof max==='number'?' / '+max:'')+' 张照片';
     clearPhotos.disabled=!photos.length;
 }
 clearPhotos.onclick=()=>{setPhotos([]);personal=true;updatePreview();};
@@ -274,9 +274,10 @@ function updatePreview() {
     if(!selected||!sourceHTML)return;
     const config=previewConfiguration();
 
-    previewConfigs.set(preview,config);
-    preview.srcdoc=frameHTML(config);
-    fitFrame(preview,$('preview-stage'));
+    const frame=suspendedPreview?largeFrame:preview;
+    previewConfigs.set(frame,config);
+    frame.srcdoc=frameHTML(config);
+    resizePreviews();
     $('preview-personal').setAttribute('aria-pressed',String(personal));$('preview-original').setAttribute('aria-pressed',String(!personal));
 }
 function previewConfiguration(){
@@ -287,6 +288,15 @@ function resetForm() {
     $('tree-layout').value='random';
     $('template-title').value=selected.title||selected.name;
     $('replacement-list').replaceChildren();
+    readOptions=mountOptions(options,christmas && selected.editor);
+    replacementsPanel.hidden=!!readOptions;
+    if(readOptions){
+        setPhotos([]);
+        personal=true;
+        updatePreview();
+        $('template-status').textContent='修改完成后点击“更新预览”。';
+        return;
+    }
     for(const text of selected.defaultTexts||[])addReplacement(text);
     const doc=new DOMParser().parseFromString(sourceHTML,'text/html'),walker=doc.createTreeWalker(doc.body,NodeFilter.SHOW_TEXT),texts=new Set();let node;
     if(hasLetter(selected))fillLetter(readLetter(doc));
@@ -341,10 +351,11 @@ async function route() {
     previewConfigs.delete(preview);
     preview.removeAttribute('srcdoc');
     pendingFiles=null;
+    readOptions=null;
     setPhotos([]);
     addPhotos.disabled=true;
     for(const frame of [preview,largeFrame]){
-        if(christmas && (entry===nativeTree || ['002','005','007','008','011','019'].includes(entry?.id)))frame.allow='camera; autoplay; fullscreen';
+        if(christmas && entry?.features?.camera)frame.allow='camera; autoplay; fullscreen';
         else frame.removeAttribute('allow');
     }
     treeStyles.hidden=entry!==nativeTree;
@@ -352,7 +363,7 @@ async function route() {
     letterGroup.hidden=!hasLetter(entry);
     letterGroup.disabled=true;
     fillLetter({});
-    const background=backgrounds.includes(entry?.id);
+    const background=christmas && !!entry?.features?.background;
     picker.multiple=!background;
     addPhotos.textContent=background?'＋ 更换背景图':'＋ 添加初始照片';
     clearPhotos.textContent=background?'恢复背景':'清空照片';
@@ -361,8 +372,9 @@ async function route() {
     downloadButton.textContent=christmas?'下载我的作品 HTML':standardDownload;
     note.textContent=entry?.h5?'此 H5 模板的部分动画资源需要联网加载，下载后请联网打开。':supportsPhotos(entry)?'初始照片会随 HTML 保存，打开即显示。'+(entry===nativeTree?'':'请从左侧添加，预览内临时选择的文件不会保存。'):standardNote;
     if(entry?.h5 && supportsPhotos(entry)){
-        note.textContent=(background?'选择一张图片替换原背景。':('最多添加 '+photoLimits[id]+' 张照片，替换示例照片。'))+'图片随 HTML 保存，部分动画资源需联网加载。';
+        note.textContent=(background?'选择一张图片替换原背景。':('最多添加 '+entry.features.maxPhotos+' 张照片，替换示例照片。'))+'图片随 HTML 保存，部分动画资源需联网加载。';
     }
+    if(christmas && entry?.editor==='shiguang')note.textContent='最多 21 张照片，只在本机处理。下载的 HTML 支持触摸和鼠标操作。摄像头手势仅在网站版提供。';
     if(hasLetter(entry))note.textContent='信件和从左侧添加的照片都会随 HTML 保存。';
     if(christmas){
         const key=new URLSearchParams(location.hash.slice(1)).get('preview');
@@ -391,6 +403,7 @@ async function route() {
         credit.title=repo ? '前往 GitHub · '+repo.slice('https://github.com/'.length) : '查看原版网页';
         // Public source does not always come with an open-source license.
         $('credit-label').textContent=!repo ? '此模板借鉴他人网页作品' :
+            entry.editor==='shiguang' ? '此模板经原作者授权改编' :
             entry.repo==='kunkun-778/digital-christmas-tree' ? '此模板借鉴他人公开项目' : '此模板借鉴他人开源项目';
     }else{
         credit.removeAttribute('href');
@@ -462,7 +475,7 @@ $('download-template').onclick=async()=>{
         const config=configuration(),entry=selected;busy(true);$('template-status').textContent='正在打包作品，首次下载需要读取原版素材…';
         const tree=entry===nativeTree,photos=treePhotos;
         const resource=christmas?'standalone.html':'template.zip';
-        const response=await fetch(tree?'../christmas/standalone.html':`./templates/${entry.id}/${resource}`+(christmas&&['005','007','011','019'].includes(entry.id)?xmasRevision(entry.id):''));if(!response.ok)throw new Error(`素材下载失败（${response.status}），请稍后重试。`);
+        const response=await fetch(tree?'../christmas/standalone.html':`./templates/${entry.id}/${resource}`+(christmas?xmasRevision(entry.id):''));if(!response.ok)throw new Error(`素材下载失败（${response.status}），请稍后重试。`);
         if(christmas){
             const source=await response.text();
             if(generation!==loadNumber)return;
@@ -490,7 +503,7 @@ $('download-template').onclick=async()=>{
 };
 window.addEventListener('hashchange',route);
 async function initialize() {
-    try{const response=await fetch('./templates.json');if(!response.ok)throw new Error('模板目录加载失败，请刷新页面。');manifest=await response.json();await route();}catch(error){$('template-count').textContent=error.message;}
+    try{const response=await fetch('./templates.json',{cache:'no-cache'});if(!response.ok)throw new Error('模板目录加载失败，请刷新页面。');manifest=await response.json();await route();}catch(error){$('template-count').textContent=error.message;}
 }
 initialize();
 

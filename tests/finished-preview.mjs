@@ -25,6 +25,8 @@ async function open(id,viewport,mobile=false,observe=null){
     });
     if(observe)await p.addInitScript(observe);
     await p.goto(origin+'/xmas/#preview='+id,{waitUntil:'domcontentloaded'});
+    await p.locator('#finished-preview').waitFor();
+    if(await p.locator('#site-welcome[open]').count())await p.locator('.site-welcome-close').click();
     const el=p.locator('#finished-preview iframe');
     const f=await (await el.elementHandle()).contentFrame();
     await f.waitForLoadState('domcontentloaded');

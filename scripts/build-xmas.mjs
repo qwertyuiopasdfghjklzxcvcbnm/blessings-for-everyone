@@ -1,3 +1,4 @@
+import {buildShiguang} from './build-shiguang.mjs';
 import {loadPolarVision} from '../src/xmas/polar-vision.mjs';
 import {fitPolarTree} from '../src/xmas/polar-framing.mjs';
 import {bindPolarPhotoPick} from '../src/xmas/polar-photo-pick.mjs';
@@ -39,7 +40,7 @@ export async function buildXmas(root,siteDemo=null) {
     await mkdir(out,{recursive:true});
     const page=(await read(at('src/love/index.html'))).replace('下载我的作品 ZIP','下载我的作品 HTML').replace('class="love-page"','class="love-page xmas-page"')
         .replaceAll('./love.','../love/love.').replaceAll('表白模板','圣诞树模板')
-        .replace('love.css?v=mobile-pan1','love.css?v=letter1')
+        .replace('love.css?v=mobile-pan1','love.css?v=options1')
         .replace('AWESOME LOVE CODE','CHRISTMAS TREES').replace('换一种方式，说喜欢你。','挑一棵圣诞树。')
         .replace('34 个原版网页模板。选一个心动的，改成你想说的话。','从 '+(entries.length+1)+' 棵圣诞树里挑一棵，写下你的祝福。')
         .replace(/解压后打开 index\.html；.*?纯动画/,'单个 HTML 保存标题、文案和原版素材，下载后用浏览器打开。预览时临时选取的照片不写入文件。纯动画')
@@ -47,6 +48,14 @@ export async function buildXmas(root,siteDemo=null) {
     await writeFile(resolve(out,'index.html'),page);
     await cp(at('src/xmas/previews'),resolve(out,'previews'),{recursive:true});
     for(const entry of entries){
+        if(entry.editor==='shiguang'){
+            await buildShiguang(root);
+            const archive=await readFile(resolve(out,'templates',entry.id,'standalone.html'));
+            entry.htmlBytes=archive.length;
+            entry.source='https://github.com/'+entry.repo+'/tree/'+entry.commit;
+            console.log('Christmas',entry.id,entry.htmlBytes);
+            continue;
+        }
         if(entry.h5){await buildH5(root,entry);continue;}
         const {id,repo,commit}=entry, dir=at('vendor/xmas/'+repo.split('/')[0]);
         const path=p=>resolve(dir,p), files={};

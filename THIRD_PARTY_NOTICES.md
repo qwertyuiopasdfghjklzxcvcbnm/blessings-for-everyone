@@ -39,3 +39,7 @@
 - 补取资源的 URL、成功 / 失败记录和 SHA-256 在 `assets/love-deps/SOURCES.json`。补取包括固定版本 jQuery、Vue、Zepto、WOW、jquery.countdown、原版鼠标特效脚本和原版 3D 心形 OBJ 模型。模型来源 `https://assets.codepen.io/127738/heart_2.obj`，只做本地内嵌，不重绘模型。
 - 旧统计 / 推广脚本在运行入口停用，旧 Google Fonts 请求移除；失效外链音乐不替换成另一首歌。上游缺失的装饰字体 / 背景使用原有底色和系统字体回退。015 的 404 火花贴图改为本地光点，017 失效封面采用该模板已有风景图，025 的原版头像已重试补取并迁到本地；这些兼容变更在下载包的 `INTEGRATION.txt` 中注明。
 - 新增模板库界面使用上游真实预览图，不把这些预览图称为本项目制作或新的原创作品。
+
+## 拾光圣诞 · 手势粒子树（027）
+
+原作：[Iris-change/shiguang-christmas-tree](https://github.com/Iris-change/shiguang-christmas-tree/tree/971f7b0112e8d4a0bf1e6cf2d9a35cb3014bbf72)。经原作者同意接入，保留原版网页及交互，适配站内编辑、触控、同源资源与单文件导出。原作及所含依赖的权利归各自作者所有，不适用本站自有代码的许可。

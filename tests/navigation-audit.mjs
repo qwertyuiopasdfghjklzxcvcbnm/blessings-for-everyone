@@ -10,6 +10,8 @@ const origin='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||(process.platform==='win32'?resolve(process.env.LOCALAPPDATA,'ms-playwright/chromium-1248/chrome-win64/chrome.exe'):undefined),args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 try{
  const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+
+ await p.addLocatorHandler(p.locator('#site-welcome[open]'),d=>d.locator('.site-welcome-close').click());
  const errors=[];
  p.on('pageerror',e=>errors.push(e.message.slice(0,120)));
  const hash=key=>p.evaluate(k=>location.hash=k,key);
@@ -20,12 +22,12 @@ try{
  const byId=id=>p.locator('#'+id);
  await p.goto(origin+'/xmas/');
  await p.waitForSelector('[data-template="001"]');
- assert.equal(await p.locator('.template-card').count(),25);
+ assert.equal(await p.locator('.template-card').count(),26);
  assert.equal(await p.locator('footer a').last().getAttribute('href'),'#preview=tree');
  const ids=()=>p.locator('.template-card').evaluateAll(cards=>cards.map(card=>card.dataset.template));
  const all=await ids();
  assert.equal(all[0],'原创');
- for(const [name,n] of [['上传照片',7],['更换背景图',12],['圣诞 H5',18],['全部',25]]){
+ for(const [name,n] of [['上传照片',8],['更换背景图',12],['可用手势',8],['可换配色',1],['可切换形态',2],['全部',26]]){
     await p.getByRole('button',{name,exact:true}).tap();
     assert.equal(await p.locator('.template-card').count(),n);
     if(name==='上传照片')assert.deepEqual(await ids(),all.slice(0,n));
@@ -51,7 +53,7 @@ try{
  await byId('apply-template').click();
  await p.waitForFunction(()=>document.querySelector('#template-preview').contentDocument.title==='冬日来信');
  await hash('preview=006');
- await p.waitForURL('**/#preview=tree');
+ await p.waitForURL('**/xmas/#preview=tree');
  await hash('');
  await p.waitForSelector('#gallery:visible');
  assert.equal(await p.locator('#finished-preview').count(),0);

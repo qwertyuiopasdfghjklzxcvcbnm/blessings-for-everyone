@@ -6,6 +6,7 @@ import {resolve} from 'node:path';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const entries=JSON.parse(readFileSync(resolve(root,'src/xmas/templates.json'),'utf8'));
 for(const {repo,commit,h5} of entries){
+    if(repo==='Iris-change/shiguang-christmas-tree')continue; // Vendored under src/xmas/shiguang.
     if(h5) continue; // H5 sources are local JSON, not separate Git repositories.
     if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||repo.startsWith('.')||!/^([a-f0-9]{40})$/.test(commit))throw Error('Invalid pinned source: '+repo);
     const folder=resolve(root,'vendor/xmas',repo.split('/')[0]);

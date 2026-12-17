@@ -29,7 +29,7 @@ try{
             await page.waitForFunction(name=>document.querySelector('#workspace-title').textContent===name,item.name,{timeout:15000});
             assert.equal(await link.getAttribute('href'),url,item.id);
             assert.equal(await link.getAttribute('target'),'_blank');
-            const label=item.h5?'此模板借鉴他人网页作品':item.repo==='kunkun-778/digital-christmas-tree'?'此模板借鉴他人公开项目':'此模板借鉴他人开源项目';
+            const label=item.editor==='shiguang'?'此模板经原作者授权改编':item.h5?'此模板借鉴他人网页作品':item.repo==='kunkun-778/digital-christmas-tree'?'此模板借鉴他人公开项目':'此模板借鉴他人开源项目';
             assert.equal(await link.locator('#credit-label').textContent(),label);
             assert(await link.isVisible());
             const box=await link.boundingBox();

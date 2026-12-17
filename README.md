@@ -26,6 +26,12 @@
 
 ### 圣诞祝福
 
+- 26 个模板，按上传照片、更换背景图、可用手势、可换配色、可切换形态筛选。同一模板只收录一次。
+- **027 · 拾光圣诞**：从成品页进入“试用此模板”，添加最多 21 张照片，选择松绿暖金、冰雪星蓝、樱花粉金或鎏金星夜。可设置初始形态（圣诞树、星光云、圣诞花环、爱心）、亮度、光晕、闪烁和文字。单文件 HTML 支持鼠标与触摸操作；摄像头手势仅在网站版提供（HTTPS 或 localhost）。
+- 分类依据见 [模板清单](src/xmas/templates.json) 的 `features`；定制字段由 [编辑器配置](src/xmas/template-options.js) 定义。
+
+#### 原创照片圣诞树
+
 - 保留粒子圣诞树、星云散开、照片放大、手势控制和实时摄像头预览。
 - 默认照片 **0 张**，不带任何个人照片。
 - 批量添加自己的照片，顺序保留；支持清空、触屏按钮和拖动旋转。
@@ -58,6 +64,7 @@
 | 圣诞 005 · 旋转相册 | [MuQY1818/MerryChristmas](https://github.com/MuQY1818/MerryChristmas) |
 | 圣诞 007 · 圣诞情书 | [kunkun-778/digital-christmas-tree](https://github.com/kunkun-778/digital-christmas-tree) |
 | 圣诞 008 · 金色星河 | [lecrix/my-christmas](https://github.com/lecrix/my-christmas) |
+| 圣诞 027 · 拾光圣诞（经原作者授权改编） | [Iris-change/shiguang-christmas-tree](https://github.com/Iris-change/shiguang-christmas-tree) |
 
 也感谢歪斯 Wise 的 [WiseWong6/Christmas_tree](https://github.com/WiseWong6/Christmas_tree)，此前收录的「拍立得礼盒」（006）来自该项目，现已不再单独展示。
 

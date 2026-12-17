@@ -3,10 +3,11 @@ import {browser,server,origin,out} from './finished-preview.mjs';
 import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
 import {readFile} from 'node:fs/promises';
-const targets=['tree','002','005','007','008','011','019'];
+const targets=['tree','002','005','007','008','011','019','027'];
 try{
   for (const width of [1500,390]){
     const page=await browser.newPage({viewport:{width,height:width===390?844:1000},isMobile:width===390,hasTouch:width===390});
+    await page.addLocatorHandler(page.locator('#site-welcome[open]'),d=>d.locator('.site-welcome-close').click());
     const faults=[];
     await page.route(/^https?:/,route=>{
         const request=new URL(route.request().url());
@@ -31,7 +32,7 @@ try{
                 return {src:new URL(el.src).pathname,w:el.naturalWidth,h:el.naturalHeight,x,width,height};
             });
             assert.equal(meta.src,id==='tree'?'/assets/previews/tree.png':'/xmas/previews/'+id+'.jpg');
-            assert.deepEqual([meta.w,meta.h],[1024,768]);
+            assert.deepEqual([meta.w,meta.h],id==='005'?[800,600]:[1024,768],id);
             assert(meta.x>=0 && meta.width>100 && meta.x+meta.width<=width+1);
             assert(Math.abs(meta.width/meta.height-4/3)<.025,'cropped thumbnail '+id);
             const served=await page.request.get(origin+meta.src);

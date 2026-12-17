@@ -182,3 +182,24 @@
     #large-preview:not(.tree-full-preview) .large-toolbar{padding-top:calc(10px + env(safe-area-inset-top,0px))}
     #large-preview:not(.tree-full-preview) #large-preview-stage{height:calc(100% - 64px - env(safe-area-inset-top,0px))}
 }
+
+/* Dedicated Christmas template fields */
+.template-options:not([hidden]) { display:grid; gap:14px; margin-top:16px; }
+.template-options label { display:block; min-width:0; }
+.template-options :is(textarea,select) {
+    display:block; width:100%; min-width:0; margin-top:6px; padding:10px;
+    border:1px solid #cedbea; border-radius:11px; background:#fbfdff; color:inherit;
+    font:inherit; line-height:1.5; min-height:44px;
+}
+.template-options textarea { resize:vertical; }
+.template-options :is(textarea,select):focus-visible { outline:2px solid var(--p-action); outline-offset:1px; }
+.template-options details { margin:0; border-block:1px solid #dae5f2; }
+.template-options summary { color:var(--p-action); }
+.template-options details label { margin:8px 0 14px; }
+.template-options label span { float:right; font-variant-numeric:tabular-nums; color:var(--p-action); }
+.template-options input:is([type=range],[type=checkbox]) {
+    min-height:0; padding:0; accent-color:var(--p-action); cursor:pointer;
+}
+.template-options input[type=range] { display:block; height:32px; margin:0; }
+.template-options input[type=checkbox] { float:left; width:19px; height:19px; margin:0 8px 0 0; }
+@media(max-width:800px) { .template-options :is(textarea,select) { font-size:16px; } }

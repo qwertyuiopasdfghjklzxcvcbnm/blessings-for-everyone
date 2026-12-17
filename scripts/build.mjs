@@ -128,7 +128,7 @@ for (const {id, thumbnail} of [{id:'tree',thumbnail:'../assets/previews/tree.png
     coverVersions[id]=createHash('sha256').update(data).digest('hex').slice(0,12);
 }
 const xmasRevisions={};
-for(const id of ['002','005','007','011','019']){
+for(const id of ['002','005','007','011','019','027']){
     const digest=createHash('sha256').update(await readFile(at('dist/xmas/templates/'+id+'/index.html'))).digest('hex').slice(0,12);
     // The 011 URL used by the preceding gallery release could be cached with
     // old 011 bytes. Give this hosted version a fresh namespace once.

@@ -5,7 +5,8 @@
     "commit": "48299f43521c533802a88ac6eada02274a1daa8a",
     "name": "雪松与彩灯",
     "category": "手绘童话",
-    "thumbnail": "./previews/001.jpg"
+    "thumbnail": "./previews/001.jpg",
+    "style": "手绘童话"
   },
   {
     "id": "002",
@@ -13,7 +14,12 @@
     "commit": "9027e8a6139c1cef53ce9e8a1209019fe165b21f",
     "name": "极光爱心",
     "category": "手势互动",
-    "thumbnail": "./previews/002.jpg"
+    "thumbnail": "./previews/002.jpg",
+    "style": "粒子树",
+    "features": {
+      "maxPhotos": 100,
+      "camera": true
+    }
   },
   {
     "id": "004",
@@ -21,7 +27,8 @@
     "commit": "3f753216dba25b0a055a9dd4862747ad187f6b68",
     "name": "流光绘树",
     "category": "动画贺卡",
-    "thumbnail": "./previews/004.jpg"
+    "thumbnail": "./previews/004.jpg",
+    "style": "线条动画"
   },
   {
     "id": "005",
@@ -29,7 +36,12 @@
     "commit": "cdb67787fcc0604726db5510330deeb87f242f5b",
     "name": "旋转相册",
     "category": "照片相册",
-    "thumbnail": "./previews/005.jpg"
+    "thumbnail": "./previews/005.jpg",
+    "style": "旋转相册",
+    "features": {
+      "maxPhotos": 80,
+      "camera": true
+    }
   },
   {
     "id": "007",
@@ -37,7 +49,12 @@
     "commit": "47b9a1cbfc4df29f5814afe8f8f2249fb7607d14",
     "name": "圣诞情书",
     "category": "动画贺卡",
-    "thumbnail": "./previews/007.jpg"
+    "thumbnail": "./previews/007.jpg",
+    "style": "情书",
+    "features": {
+      "maxPhotos": 12,
+      "camera": true
+    }
   },
   {
     "id": "008",
@@ -45,7 +62,12 @@
     "commit": "d824cd9b234a4f9f39493530c0a25055d5aae226",
     "name": "金色星河",
     "category": "手势互动",
-    "thumbnail": "./previews/008.jpg"
+    "thumbnail": "./previews/008.jpg",
+    "style": "金色粒子",
+    "features": {
+      "maxPhotos": 100,
+      "camera": true
+    }
   },
   {
     "id": "009",
@@ -59,7 +81,8 @@
       "送你一棵圣诞树",
       "Merry Christmas",
       "宝贝，有一棵圣诞树送给你"
-    ]
+    ],
+    "style": "星光动画"
   },
   {
     "id": "010",
@@ -73,7 +96,8 @@
       "圣诞礼物",
       "愿这个冬天所有的温柔，都奔你而来",
       "是否打开这份圣诞礼物？"
-    ]
+    ],
+    "style": "开箱贺卡"
   },
   {
     "id": "011",
@@ -88,7 +112,13 @@
       "开启手势，体验你的专属圣诞树",
       "愿每一个闪闪发亮的瞬间，都能被温柔收藏。",
       "圣诞快乐，愿你平安喜乐。"
-    ]
+    ],
+    "style": "照片相册",
+    "features": {
+      "maxPhotos": 60,
+      "camera": true,
+      "shapes": true
+    }
   },
   {
     "id": "012",
@@ -105,7 +135,11 @@
       "圣诞老爷爷🎅",
       "昨天偷偷告诉我👇",
       "你就是我的礼物🎊"
-    ]
+    ],
+    "style": "信封贺卡",
+    "features": {
+      "background": true
+    }
   },
   {
     "id": "013",
@@ -121,7 +155,11 @@
       "🍎ℳᴇʀʀᎽ 🎅🏻 ྀིℂʜʀɪsᴛᴍᴀs🎄🍬",
       "今天圣诞节啦，在这祝愿你👇,",
       "圣诞老爷爷🎅🏻 祝你岁岁平安🎇,"
-    ]
+    ],
+    "style": "信封贺卡",
+    "features": {
+      "background": true
+    }
   },
   {
     "id": "014",
@@ -138,7 +176,8 @@
       "昨天偷偷告诉我",
       "你就是我的礼物🎊",
       "🔔 🍎 🎊 ℳᴇʀʀᎽ🎅 ྀིℂʜʀɪsᴛᴍᴀs🎄🍬"
-    ]
+    ],
+    "style": "信封贺卡"
   },
   {
     "id": "015",
@@ -155,7 +194,11 @@
       "你就是圣诞树上那颗最亮的星星🎄",
       "希望你可以永远闪闪发光ᐝ⭐做最棒的自己 .ᐟ .ᐟ",
       "愿你平安喜乐🍎得偿所愿，开心不止圣诞🎅🏻"
-    ]
+    ],
+    "style": "粒子树",
+    "features": {
+      "background": true
+    }
   },
   {
     "id": "016",
@@ -173,7 +216,11 @@
       "那诚诚的祝福送去节日的欢乐🎅🏻",
       "圣诞节，愿你快乐相伴，幸福围绕，如意美满🎇",
       "🍎ℳᴇʀʀᎽ 🎅🏻 ྀིℂʜʀɪsᴛᴍᴀs🎄🍬❤️"
-    ]
+    ],
+    "style": "信封贺卡",
+    "features": {
+      "background": true
+    }
   },
   {
     "id": "017",
@@ -191,7 +238,11 @@
       "愿跨年胜旧年，愿将来胜过往。",
       "多喜乐，长安宁，运气满满，",
       "每天都被幸福包围"
-    ]
+    ],
+    "style": "粒子树",
+    "features": {
+      "background": true
+    }
   },
   {
     "id": "018",
@@ -207,7 +258,11 @@
       "把“圣诞快乐”大声说给你听🎅🏻",
       "愿你的圣诞：充满魔法，梦想成真 🔔",
       "生活如童话般美好🦌𝑀𝑒𝑟𝑟𝑦 𝐶ℎ𝑟𝑖𝑠𝑡𝑚𝑎𝑠 🎄"
-    ]
+    ],
+    "style": "创意动画",
+    "features": {
+      "background": true
+    }
   },
   {
     "id": "019",
@@ -220,7 +275,12 @@
     "defaultTexts": [
       "新年快乐",
       "𝑯𝒂𝒑𝒑𝒚 𝑵𝒆𝒘 𝒀𝒆𝒂𝒓"
-    ]
+    ],
+    "style": "照片圣诞树",
+    "features": {
+      "maxPhotos": 10,
+      "camera": true
+    }
   },
   {
     "id": "020",
@@ -237,7 +297,8 @@
       "🦌𝑀𝑒𝓇𝓇𝓎 𝒞𝒽𝓇𝒾𝓈𝓉𝓂𝒶𝓈🎅🏻",
       "祝你圣诞节快乐！叮叮铛~",
       "希望你平平安安，永远幸福快乐🍎"
-    ]
+    ],
+    "style": "惊喜礼盒"
   },
   {
     "id": "021",
@@ -252,7 +313,11 @@
       "马上就要圣诞节啦，提前祝愿你：",
       "圣诞快乐🎅🏻 岁岁平安🎇万事胜意🥳",
       "🍎ℳᴇʀʀᎽ 🎅🏻 ྀིℂʜʀɪsᴛᴍᴀs🎄🍬"
-    ]
+    ],
+    "style": "飘雪贺卡",
+    "features": {
+      "background": true
+    }
   },
   {
     "id": "022",
@@ -269,7 +334,11 @@
       "圣诞是冬的来信，而你是我的惊喜啊⭐",
       "只要和你在一起，每天都快乐🎁",
       "⊹   𝓜𝓮𝓻𝓻𝔂 𝓒𝓱𝓻𝓲𝓼𝓽𝓶𝓪𝓼   ⊹"
-    ]
+    ],
+    "style": "飘雪贺卡",
+    "features": {
+      "background": true
+    }
   },
   {
     "id": "023",
@@ -285,7 +354,11 @@
       "圣诞老人说，这条祝福被我施了魔法*🛷°☆🦌",
       "我的祝福都灵验~祝你圣诞节快乐呀🎄",
       "愿你被快乐相伴，幸福围绕🍎"
-    ]
+    ],
+    "style": "飘雪贺卡",
+    "features": {
+      "background": true
+    }
   },
   {
     "id": "024",
@@ -301,7 +374,11 @@
       "圣诞铃铛敲响🔔♪，我把祝福送给你🎅🏻",
       "愿圣诞的星光照亮你一整年的顺遂和欢喜⭐，",
       "愿好运永远把你包围🍎，祝你圣诞快乐~"
-    ]
+    ],
+    "style": "飘雪贺卡",
+    "features": {
+      "background": true
+    }
   },
   {
     "id": "025",
@@ -317,7 +394,11 @@
       "⭐━🎄 🎄 🎄 🎄 🎄━⭐",
       "*圣誕快樂 好运叠满🍎",
       "未来這一年都平安喜樂 🍬"
-    ]
+    ],
+    "style": "飘雪贺卡",
+    "features": {
+      "background": true
+    }
   },
   {
     "id": "026",
@@ -333,6 +414,27 @@
       "送给你最温暖的祝福，祝你岁岁平安🍎",
       "希望你快乐，不止圣诞这一天💖",
       "🍎ℳᴇʀʀᎽ 🎅🏻 ྀིℂʜʀɪsᴛᴍᴀs🎄🍬"
-    ]
+    ],
+    "style": "场景贺卡",
+    "features": {
+      "background": true
+    }
+  },
+  {
+    "id": "027",
+    "name": "拾光圣诞",
+    "category": "手势互动",
+    "style": "手势粒子树",
+    "thumbnail": "./previews/027.jpg",
+    "repo": "Iris-change/shiguang-christmas-tree",
+    "commit": "971f7b0112e8d4a0bf1e6cf2d9a35cb3014bbf72",
+    "title": "拾光圣诞 · 手势粒子树",
+    "editor": "shiguang",
+    "features": {
+      "maxPhotos": 21,
+      "camera": true,
+      "themes": true,
+      "shapes": true
+    }
   }
 ]

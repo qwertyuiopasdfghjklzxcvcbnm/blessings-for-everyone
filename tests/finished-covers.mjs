@@ -3,7 +3,7 @@
 import {open,browser,server,out} from './finished-preview.mjs';
 import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
-const ids=['tree','002','005','007','008','011','019'];
+const ids=['tree','002','005','007','008','011','019','027'];
 function observePhotos(){
     const photos=window.loadedPhotos=new Map();
     function record(img){
@@ -34,7 +34,7 @@ try{
             await pad.getByText('更多',{exact:true}).click();
             await p.mouse.move(0,0);
         }
-        const minPhotos={tree:4,'002':15,'005':18,'007':6,'008':120,'011':12,'019':5};
+        const minPhotos={tree:4,'002':15,'005':18,'007':6,'008':120,'011':12,'019':5,'027':7};
         await inner.waitForFunction(n=>window.loadedPhotos.size>=n,minPhotos[id]);
         if(id==='011')await inner.waitForFunction(()=>window.templateData?.initialAlbum?.every(src=>loadedPhotos.has(src)));
         await p.waitForTimeout(['005','008'].includes(id)?12000:4500);
