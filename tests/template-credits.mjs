@@ -47,7 +47,7 @@ try{
                 const proof=dialog.getByRole('button',{name:'查看授权证明'});
                 assert.equal(await proof.getAttribute('aria-expanded'),'false');
                 await proof.click();
-                await page.waitForFunction(()=>document.querySelector('#shiguang-proof img').naturalWidth===285);
+                await page.waitForFunction(()=>document.querySelector('#shiguang-proof img').naturalWidth===361);
                 assert.equal(await proof.getAttribute('aria-expanded'),'true');
                 const size=await dialog.boundingBox();
                 assert(size.x>=0&&size.x+size.width<=376);

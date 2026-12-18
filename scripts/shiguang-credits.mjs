@@ -21,7 +21,7 @@ export async function stageShiguangCredits(root,out,html){
         '<h2 id="shiguang-credit-title">原作者与授权说明</h2><p>原作者同意非商用转载。本说明不代表商业使用授权。</p>'+
         '<div class="shiguang-credit-actions"><a href="'+repo+'" target="_blank" rel="noopener noreferrer">查看 GitHub 链接 <span aria-hidden="true">↗</span></a>'+
         '<button id="shiguang-proof-button" type="button" aria-controls="shiguang-proof" aria-expanded="false">查看授权证明</button></div>'+
-        '<figure id="shiguang-proof" hidden><img width="285" height="73" data-src="./'+names.proof+'" alt="聊天截图：可以搬，只要不商用就好。">'+
+        '<figure id="shiguang-proof" hidden><img width="361" height="73" data-src="./'+names.proof+'" alt="聊天截图：可以搬，只要不商用就好。">'+
         '<figcaption>原聊天中的授权语句（已裁去个人资料及无关内容）。</figcaption></figure></div></dialog>\n';
     return html.replace(anchor,match=>match+creditMarkup).replace('</head>',assets+'</head>').replace('</body>',dialog+'</body>');
 }
