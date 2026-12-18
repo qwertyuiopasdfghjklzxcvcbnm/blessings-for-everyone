@@ -64,7 +64,7 @@
 | 圣诞 005 · 旋转相册 | [MuQY1818/MerryChristmas](https://github.com/MuQY1818/MerryChristmas) |
 | 圣诞 007 · 圣诞情书 | [kunkun-778/digital-christmas-tree](https://github.com/kunkun-778/digital-christmas-tree) |
 | 圣诞 008 · 金色星河 | [lecrix/my-christmas](https://github.com/lecrix/my-christmas) |
-| 圣诞 027 · 拾光圣诞（经原作者授权改编） | [Iris-change/shiguang-christmas-tree](https://github.com/Iris-change/shiguang-christmas-tree) |
+| 圣诞 027 · 拾光圣诞（原作者同意非商用转载） | [Iris-change/shiguang-christmas-tree](https://github.com/Iris-change/shiguang-christmas-tree) |
 
 也感谢歪斯 Wise 的 [WiseWong6/Christmas_tree](https://github.com/WiseWong6/Christmas_tree)，此前收录的「拍立得礼盒」（006）来自该项目，现已不再单独展示。
 

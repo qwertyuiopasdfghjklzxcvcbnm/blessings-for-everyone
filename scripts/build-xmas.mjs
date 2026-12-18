@@ -1,4 +1,5 @@
 import {buildShiguang} from './build-shiguang.mjs';
+import {stageShiguangCredits} from './shiguang-credits.mjs';
 import {loadPolarVision} from '../src/xmas/polar-vision.mjs';
 import {fitPolarTree} from '../src/xmas/polar-framing.mjs';
 import {bindPolarPhotoPick} from '../src/xmas/polar-photo-pick.mjs';
@@ -45,7 +46,7 @@ export async function buildXmas(root,siteDemo=null) {
         .replace('34 个原版网页模板。选一个心动的，改成你想说的话。','从 '+(entries.length+1)+' 棵圣诞树里挑一棵，写下你的祝福。')
         .replace(/解压后打开 index\.html；.*?纯动画/,'单个 HTML 保存标题、文案和原版素材，下载后用浏览器打开。预览时临时选取的照片不写入文件。纯动画')
         .replace(/模板来自 <a .*?<\/footer>/,'每棵树的作者与原作链接见编辑页。<a href="#preview=tree">用自己的照片制作圣诞树 ↗</a></footer>');
-    await writeFile(resolve(out,'index.html'),page);
+    await writeFile(resolve(out,'index.html'),await stageShiguangCredits(root,out,page));
     await cp(at('src/xmas/previews'),resolve(out,'previews'),{recursive:true});
     for(const entry of entries){
         if(entry.editor==='shiguang'){

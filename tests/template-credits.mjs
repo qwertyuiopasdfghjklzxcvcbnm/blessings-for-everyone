@@ -23,17 +23,46 @@ try{
         const items=await read('dist/'+section+'/templates.json');
         const link=page.locator('#upstream-template');
         await page.goto(origin+'/'+section+'/',{waitUntil:'domcontentloaded'});
+        const notice=page.locator('[data-action="dismiss"]');
+        if(await notice.isVisible())await notice.click();
         for(const item of items){
             const url=section==='love'?repo:item.repo?'https://github.com/'+item.repo:item.source;
             await page.evaluate(id=>location.hash='template='+id,item.id);
             await page.waitForFunction(name=>document.querySelector('#workspace-title').textContent===name,item.name,{timeout:15000});
             assert.equal(await link.getAttribute('href'),url,item.id);
             assert.equal(await link.getAttribute('target'),'_blank');
-            const label=item.editor==='shiguang'?'此模板经原作者授权改编':item.h5?'此模板借鉴他人网页作品':item.repo==='kunkun-778/digital-christmas-tree'?'此模板借鉴他人公开项目':'此模板借鉴他人开源项目';
+            const label=item.editor==='shiguang'?'原作者同意非商用转载':item.h5?'此模板借鉴他人网页作品':item.repo==='kunkun-778/digital-christmas-tree'?'此模板借鉴他人公开项目':'此模板借鉴他人开源项目';
             assert.equal(await link.locator('#credit-label').textContent(),label);
-            assert(await link.isVisible());
-            const box=await link.boundingBox();
-            assert(box.x>=0&&box.x+box.width<=376);
+            if(item.editor==='shiguang'){
+                const trigger=page.getByRole('button',{name:'原作者同意非商用转载'});
+                const dialog=page.getByRole('dialog',{name:'原作者与授权说明'});
+                await trigger.waitFor();
+                assert.equal(await link.isVisible(),false);
+                const box=await trigger.boundingBox();
+                assert(box.x>=0&&box.x+box.width<=376);
+                await trigger.click();
+                await dialog.waitFor();
+                assert.equal(await dialog.getByRole('link',{name:/查看 GitHub 链接/}).getAttribute('href'),url);
+                assert.equal(await dialog.getByRole('link',{name:/查看 GitHub 链接/}).getAttribute('rel'),'noopener noreferrer');
+                const proof=dialog.getByRole('button',{name:'查看授权证明'});
+                assert.equal(await proof.getAttribute('aria-expanded'),'false');
+                await proof.click();
+                await page.waitForFunction(()=>document.querySelector('#shiguang-proof img').naturalWidth===285);
+                assert.equal(await proof.getAttribute('aria-expanded'),'true');
+                const size=await dialog.boundingBox();
+                assert(size.x>=0&&size.x+size.width<=376);
+                await page.keyboard.press('Escape');
+                await dialog.waitFor({state:'hidden'});
+                assert(await trigger.evaluate(e=>document.activeElement===e));
+                await trigger.click();
+                await dialog.getByRole('button',{name:'关闭授权说明'}).click();
+                await dialog.waitFor({state:'hidden'});
+            }else{
+                assert(await link.isVisible());
+                const box=await link.boundingBox();
+                assert(box.x>=0&&box.x+box.width<=376);
+                if(section==='xmas')assert.equal(await page.locator('#shiguang-credit-button').isVisible(),false);
+            }
             if(!item.h5)assert(readme.includes(']('+url+')'),url);
         }
         if(section==='xmas'){

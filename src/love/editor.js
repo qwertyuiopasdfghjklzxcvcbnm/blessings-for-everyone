@@ -403,7 +403,7 @@ async function route() {
         credit.title=repo ? '前往 GitHub · '+repo.slice('https://github.com/'.length) : '查看原版网页';
         // Public source does not always come with an open-source license.
         $('credit-label').textContent=!repo ? '此模板借鉴他人网页作品' :
-            entry.editor==='shiguang' ? '此模板经原作者授权改编' :
+            entry.editor==='shiguang' ? '原作者同意非商用转载' :
             entry.repo==='kunkun-778/digital-christmas-tree' ? '此模板借鉴他人公开项目' : '此模板借鉴他人开源项目';
     }else{
         credit.removeAttribute('href');
