@@ -54,3 +54,14 @@ body[data-photo-count="0"] #fx-photo-count,body[data-photo-count="0"] label[for=
     #settings-drawer,#gesture-guide{max-height:calc(100dvh - 120px)}
     #camera-inset{bottom:90px}
 }
+
+#sg-progress:not([hidden]) {
+    width:min(235px,55vw); margin:8px 0 0 auto; padding:9px 12px;
+    display:grid; gap:7px; color:#ffdfa6; font-size:13px; text-align:left;
+    background:#0d1e16f5; border:1px solid #ac905976; border-radius:12px;
+}
+#sg-progress progress { display:block; width:100%; height:7px; accent-color:#e3bf7c; }
+#sg-progress:not([hidden]) + #connection { display:none; }
+@media(max-width:760px) {
+    #sg-progress:not([hidden]) { width:min(43vw,200px); font-size:11px; padding:7px; gap:4px; }
+}
